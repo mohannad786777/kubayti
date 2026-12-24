@@ -1,12 +1,13 @@
 // ==================== قاعدة بيانات الكبيطي — الواجهة ====================
 const DATA_VERSION = '__DATA_VERSION__';
 let DATA = null, IX = null;
-let section = 'b', mode = 'phrase', smartModeEnabled = true, bookFilter = 0;
-let searchTimeout = null, lastResult = null, shown = 0, currentView = 'search', curPage = null;
+let section = 'b', mode = 'smart', smartModeEnabled = true, bookFilter = 0;
+let searchTimeout = null, lastResult = null, shown = 0, currentView = 'search', curPage = null, lastTier = null, lastOpened = -1;
+let historyArmed = false, lastExitBackAt = 0, restoringScroll = null;
 const SHOW_STEP = 30;
 const SEARCH_HISTORY_KEY = 'kb_search_history';
 const PREF = 'kb_prefs_v1';
-const prefs = Object.assign({ theme: 'emerald', font: 'plex', lh: '2', photo: 'on', sort: 'hits', foot: 'all' }, (() => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch (e) { return {}; } })());
+const prefs = Object.assign({ theme: 'emerald', font: 'plex', lh: '2', photo: 'on', sort: 'hits', foot: 'all', align: 'start' }, (() => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch (e) { return {}; } })());
 const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (e) {} };
 
 const THEMES = [
@@ -26,7 +27,7 @@ function applyPrefs() {
   if (t[0] === 'emerald') h.removeAttribute('data-theme'); else h.setAttribute('data-theme', t[0]);
   if (t[5]) h.setAttribute('data-dark', ''); else h.removeAttribute('data-dark');
   h.setAttribute('data-font', prefs.font); h.style.setProperty('--read-lh', prefs.lh);
-  h.setAttribute('data-photo', prefs.photo);
+  h.setAttribute('data-photo', prefs.photo); h.setAttribute('data-align', prefs.align);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t[2]);
 }
 applyPrefs();
@@ -115,12 +116,12 @@ function doSearch(fromLive = false) {
   if (!q || q.length < 2 || !IX) return;
   $('searchHistory').classList.remove('active');
   if (!fromLive) { saveToSearchHistory(q); $('mainSearch').blur(); }
-  lastResult = search(IX, q, { mode, smart: smartModeEnabled, book: bookFilter, limit: 100000, snippets: 3, sort: prefs.sort, footnotes: prefs.foot !== 'body', keepAll: true });
+  lastResult = search(IX, q, { mode, smart: smartModeEnabled, book: bookFilter, limit: 500, snippets: 3, sort: prefs.sort, footnotes: prefs.foot !== 'body', keepAll: true });
   lastResult.byId = new Map(lastResult.results.map(r => [r.page_id - 1, r]));
-  shown = 0;
+  shown = 0; lastTier = null; lastOpened = -1;
   renderResults();
   if (currentView !== 'search') showView('search');
-  if (location.hash !== '#results') history.pushState({}, '', '#results');
+  if (location.hash !== '#results') { try { history.replaceState(Object.assign({}, history.state || {}, { y: window.scrollY }), '', location.hash || '#search'); } catch (e) {} history.pushState({ app: 'page' }, '', '#results'); }
   updateNav('results');
   if (!fromLive) requestAnimationFrame(() => scrollToResults('smooth'));
 }
@@ -129,7 +130,7 @@ function scrollToResults(behavior) {
   const h = document.querySelector('.site-header');
   window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - ((h ? h.offsetHeight : 0) + 12), behavior });
 }
-const MODE_LABEL = { phrase: 'عبارة', all: 'كل الكلمات', any: 'أي كلمة', root: 'الجذر' };
+const MODE_LABEL = { smart: 'البحث الذكي', phrase: 'عبارة', all: 'كل الكلمات', any: 'أي كلمة', root: 'الجذر' };
 function renderResults() {
   const R = lastResult;
   $('resultsHeadingQuery').textContent = R.query;
@@ -153,44 +154,71 @@ function renderResults() {
     $('results').innerHTML = `<div style="text-align:center; padding:60px 20px; color:var(--text-secondary);">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:16px; opacity:0.5;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <p style="font-size:17px; margin:0 0 8px;">لا توجد نتائج مطابقة</p>
-      <p style="font-size:14px; margin:0;">جرّب «كل الكلمات» أو «الجذر»، أو فعّل البحث الذكي</p></div>`;
+      <p style="font-size:14px; margin:0;">جرّب كلمة واحدة، أو «الجذر» لكل صيغ الكلمة، أو تحقق من الإملاء</p></div>`;
     $('moreResults').hidden = true; return;
   }
   $('results').innerHTML = ''; showMore();
 }
+const TIER_HEAD = { 3: 'الصفحات التي فيها العبارة متصلة كما كتبتها', 2: 'الصفحات التي فيها الكلمات متقاربة', 1: 'الصفحات التي فيها الكلمات كلها متفرقة', 0: 'الصفحات التي فيها بعض الكلمات (لا توجد صفحة فيها كلها)' };
+const TIER_CHIP = { 3: 'متصلة', 2: 'متقاربة', 1: 'متفرقة', 0: 'بعض الكلمات' };
 function showMore() {
-  const R = lastResult, re = curRe();
-  const items = R.all.slice(shown, shown + SHOW_STEP).map(i => hitCard(i, re));
-  $('results').insertAdjacentHTML('beforeend', items.join(''));
-  shown += items.length;
+  const R = lastResult, re = curRe(), grouped = R.tierOf && prefs.sort !== 'order' && R.terms.length > 1;
+  const out = [];
+  R.all.slice(shown, shown + SHOW_STEP).forEach((i, k) => {
+    const t = R.tierOf ? R.tierOf.get(i) : null;
+    if (grouped && t !== lastTier) {
+      const n = R.all.filter(x => R.tierOf.get(x) === t).length;
+      out.push(`<div class="tier-head t${t}"><span>${TIER_HEAD[t]}</span><b>${fmtN(n)}</b></div>`);
+      lastTier = t;
+    }
+    out.push(hitCard(i, re, shown + k + 1, t));
+  });
+  $('results').insertAdjacentHTML('beforeend', out.join(''));
+  shown = Math.min(R.all.length, shown + SHOW_STEP);
   $('moreResults').hidden = shown >= R.all.length;
   $('moreResults').textContent = `عرض المزيد (${fmtN(R.all.length - shown)} صفحة)`;
 }
-function hitCard(i, re) {
+function hitCard(i, re, no, tier) {
   const p = IX.pages[i];
-  const info = lastResult.byId.get(i) || { hits: 0, snippets: [] };
-  return `<article class="episode-card">
-    <div class="episode-header">
-      <div class="episode-info">
-        <div class="episode-meta"><span class="page-chip">ص ${p[1]}</span><span class="book-chip">${escapeHtml(IX.bookTitle.get(p[0]))}</span></div>
-        ${p[2] ? `<p class="section-line">${escapeHtml(p[2])}</p>` : ''}
-      </div>
-      <div class="episode-actions">
-        <div class="episode-match-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> ${info.hits} مرة</div>
-        <button class="btn-view" onclick="openPage(${i + 1})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> عرض</button>
-      </div>
+  let info = lastResult.byId.get(i);
+  if (!info) { info = hitOne(i); }
+  const bt = IX.bookTitle.get(p[0]).split(':')[0];
+  return `<article class="res-card${i === lastOpened ? ' visited' : ''}" id="rc${i}" onclick="if(!event.target.closest('button'))openPage(${i + 1})">
+    <div class="res-head">
+      <span class="res-no">${fmtN(no)}</span>
+      <div class="res-where"><b class="res-book">${escapeHtml(bt)}</b><span class="page-chip">ص ${p[1]}</span>${tier != null && lastResult.terms.length > 1 ? `<span class="tier-chip t${tier}">${TIER_CHIP[tier]}</span>` : ''}
+        ${p[2] ? `<div class="res-sec">${escapeHtml(p[2])}</div>` : ''}</div>
     </div>
-    ${info.snippets.length ? `<div class="episode-snippets">${info.snippets.map(s => `
-      <div class="snippet${s.footnote ? ' foot' : ''}"><div class="snippet-text">${s.footnote ? '<span class="foot-tag">حاشية</span><br>' : ''}${hl(s.text, re)}</div></div>`).join('')}</div>` : ''}
+    ${info.snippets.length ? `<div class="res-snips">${info.snippets.map(s => `<p class="res-snip${s.footnote ? ' foot' : ''}">${s.footnote ? '<span class="foot-tag">حاشية</span> ' : ''}${hl(s.text, re)}</p>`).join('')}</div>` : ''}
+    <div class="res-foot"><span class="res-hits">${info.hits} مرة</span>
+      <button class="res-act" onclick="copyHit(${i}, this)">نسخ مع الإحالة</button>
+      <button class="res-act main" onclick="openPage(${i + 1})">عرض الصفحة</button></div>
   </article>`;
 }
+// مقتطفات صفحة لم تحسب في الدفعة الأولى (عند عرض المزيد)
+function hitOne(i) {
+  const R = lastResult, p = IX.pages[i];
+  const r = search(IX, R.query, { mode: R.mode, smart: R.smart, book: p[0], limit: 500, snippets: 3, footnotes: prefs.foot !== 'body' });
+  const f = r.results.find(x => x.page_id === i + 1) || { hits: 0, snippets: [] };
+  R.byId.set(i, f); return f;
+}
+function cite(bookId, page) { return `[${IX.bookTitle.get(bookId)}، ص ${page}]`; }
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); } catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+}
+async function copyHit(i, btn) {
+  const p = IX.pages[i], info = lastResult.byId.get(i) || hitOne(i);
+  await copyText(info.snippets.map(s => s.text).join('\n') + '\n\n' + cite(p[0], p[1]));
+  btn.textContent = 'تم النسخ ✓'; setTimeout(() => { btn.textContent = 'نسخ مع الإحالة'; }, 1600);
+}
+function backToResults() { if (lastResult) navigateTo('#results'); }
 function filterBook(b) { bookFilter = bookFilter === b ? 0 : b; $('bookFilter').value = String(bookFilter); doSearch(true); }
 function clearBookFilter(e) { e.preventDefault(); filterBook(0); }
 function clearSearch() {
   $('mainSearch').value = ''; lastResult = null;
   ['resultsHeading', 'resultsSummary', 'byBook'].forEach(id => $(id).classList.remove('active'));
   $('results').innerHTML = ''; $('moreResults').hidden = true; $('ctaBanner').style.display = 'block'; $('navResults').hidden = true;
-  if (location.hash === '#results') history.replaceState({}, '', '#search');
+  if (location.hash === '#results') history.replaceState({ app: (history.state || {}).app || 'home' }, '', '#search');
   updateNav('home');
 }
 
@@ -245,35 +273,46 @@ function renderPage(id) {
   const re = curRe();
   const toc = bookToc(IX, P.book);
   let cur = -1; toc.forEach((t, k) => { if (t.page_id <= id) cur = k; });
-  const paras = (P.text || '').split('\n').map(l => `<p>${hl(l, re)}</p>`).join('');
-  const foot = P.footnotes ? `<div class="reader-foot">${P.footnotes.split('\n').map(l => `<p>${hl(l, re)}</p>`).join('')}</div>` : '';
-  const pIdx = id - 1;
+  const paras = (P.text || '').split('\n').filter(l => l.trim()).map(l => `<p>${hl(l, re)}</p>`).join('');
+  const foot = P.footnotes ? `<div class="reader-foot">${P.footnotes.split('\n').filter(l => l.trim()).map(l => `<p>${hl(l, re)}</p>`).join('')}</div>` : '';
+  const pIdx = id - 1, start = IX.bookStart.get(P.book), b = DATA.books.find(x => x.id === P.book);
+  const pos = pIdx - start + 1, total = b ? b.pages : pos;
   $('fullContent').innerHTML = `<div class="reader">
-    <article class="reader-main">
-      <div class="reader-meta"><div><h2 class="reader-book">${escapeHtml(P.book_title)}</h2>${P.section ? `<p class="reader-section">${escapeHtml(P.section)}</p>` : ''}</div><span class="page-chip">ص ${P.page}</span></div>
+    <article class="reader-main" id="readerMain">
+      <header class="reader-meta">
+        <div class="reader-titles"><h2 class="reader-book" onclick="openBookToc()">${escapeHtml(P.book_title.split(':')[0])}</h2>${toc[cur] ? `<p class="reader-section">${escapeHtml(toc[cur].title)}</p>` : (P.section ? `<p class="reader-section">${escapeHtml(P.section)}</p>` : '')}</div>
+        <span class="page-chip big">ص ${P.page}</span>
+      </header>
       <div class="reader-text">${paras || '<p style="color:var(--text-muted)">صفحة بلا نص</p>'}</div>${foot}
-      <div class="reader-pager">
-        <button class="rp-btn" ${P.prev ? `onclick="navigateTo('#p/${P.prev}', true)"` : 'disabled'}>→ الصفحة السابقة</button>
-        <span class="rp-jump">انتقل إلى ص <input id="jumpIn" type="number" inputmode="numeric" value="${P.page}" onkeydown="if(event.key==='Enter') jumpTo()"></span>
-        <button class="rp-btn" ${P.next ? `onclick="navigateTo('#p/${P.next}', true)"` : 'disabled'}>الصفحة التالية ←</button>
-      </div>
+      <div class="reader-cite">${escapeHtml(P.book_title)}، ص ${P.page}</div>
+      <nav class="reader-pager">
+        <button class="rp-btn" ${P.prev ? `onclick="turnPage(-1)"` : 'disabled'}>→ السابقة</button>
+        <span class="rp-jump">ص <input id="jumpIn" type="number" inputmode="numeric" value="${P.page}" onkeydown="if(event.key==='Enter') jumpTo()" aria-label="انتقل إلى صفحة"><button class="rp-go" onclick="jumpTo()">انتقال</button></span>
+        <button class="rp-btn" ${P.next ? `onclick="turnPage(1)"` : 'disabled'}>التالية ←</button>
+      </nav>
     </article>
-    <aside class="reader-side" id="readerSide"><h4>فهرس الكتاب</h4>${toc.map((t, k) => `<button class="side-item l${t.lvl}${k === cur ? ' cur' : ''}" onclick="toggleSide(false); navigateTo('#p/${t.page_id}', true)">${escapeHtml(t.title)} <span style="color:var(--text-muted)">· ${t.page}</span></button>`).join('')}</aside>
+    <aside class="reader-side" id="readerSide"><div class="side-head"><h4>عناوين الكتاب</h4><button class="side-close" onclick="toggleSide(false)" aria-label="إغلاق">×</button></div>${toc.map((t, k) => `<button class="side-item l${t.lvl}${k === cur ? ' cur' : ''}" onclick="toggleSide(false); navigateTo('#p/${t.page_id}', true)">${escapeHtml(t.title)} <span class="side-pg">${t.page}</span></button>`).join('') || '<p style="padding:10px">لا عناوين</p>'}</aside>
   </div>`;
+  $('rdProg').style.width = Math.max(1, Math.round(pos / Math.max(1, total) * 100)) + '%';
   // تنقل بين نتائج البحث
   const all = lastResult ? lastResult.all : [];
   const k = all.indexOf(pIdx);
-  $('episodeNavInline').classList.toggle('visible', all.length > 0);
-  $('resNavInfo').textContent = all.length ? (k >= 0 ? `${k + 1} / ${all.length}` : `— / ${all.length}`) : '-';
+  if (k >= 0) lastOpened = pIdx;
+  $('rdRes').hidden = !all.length;
+  $('resNavInfo').textContent = all.length ? (k >= 0 ? `النتيجة ${fmtN(k + 1)} من ${fmtN(all.length)}` : `${fmtN(all.length)} نتيجة`) : '-';
+  const t = k >= 0 && lastResult.tierOf ? lastResult.tierOf.get(pIdx) : null;
+  $('resNavTier').textContent = t != null && lastResult.terms.length > 1 ? TIER_CHIP[t] : 'قائمة النتائج';
   $('prevResBtn').disabled = !(all.length && k > 0);
   $('nextResBtn').disabled = !(all.length && (k < 0 || k < all.length - 1));
+  if (restoringScroll !== null) return;
   requestAnimationFrame(() => {
     const side = document.querySelector('.side-item.cur'); if (side) side.scrollIntoView({ block: 'center' });
     const m = document.querySelector('.reader-text mark, .reader-foot mark');
-    if (m) { const h = document.querySelector('.site-header'); window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY - (h ? h.offsetHeight : 0) - 140 }); }
+    if (m) { const bar = $('rdBar'); window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 110 }); }
     else window.scrollTo(0, 0);
   });
 }
+function turnPage(d) { const P = getPage(IX, curPage); const n = d > 0 ? P.next : P.prev; if (n) navigateTo('#p/' + n, true); }
 function jumpTo() { const v = +$('jumpIn').value; const id = findPage(IX, IX.pages[curPage - 1][0], v); if (id) navigateTo('#p/' + id, true); else toast('لا توجد صفحة بهذا الرقم في الكتاب'); }
 function goResult(d) {
   const all = lastResult?.all || []; if (!all.length) return;
@@ -284,43 +323,115 @@ function goResult(d) {
 function toggleSide(open) { $('readerSide')?.classList.toggle('open', open); $('sideBackdrop').classList.toggle('open', open); }
 async function copyPage(btn) {
   const P = getPage(IX, curPage);
-  const txt = `${P.text}${P.footnotes ? '\n__________\n' + P.footnotes : ''}\n\n[${P.book_title}، ص ${P.page}]`;
-  try { await navigator.clipboard.writeText(txt); } catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-  btn.classList.add('copied'); setTimeout(() => btn.classList.remove('copied'), 1600);
+  await copyText(`${P.text}${P.footnotes ? '\n__________\n' + P.footnotes : ''}\n\n${cite(P.book, P.page)}`);
+  btn.classList.add('copied'); setTimeout(() => btn.classList.remove('copied'), 1600); toast('نُسخت الصفحة مع اسم الكتاب ورقم الصفحة');
 }
+// نسخ جزء محدد من الصفحة: يضاف إليه اسم الكتاب ورقم الصفحة تلقائيًا
+document.addEventListener('copy', e => {
+  if (currentView !== 'page' || !curPage) return;
+  const sel = window.getSelection(); const txt = sel ? sel.toString().trim() : '';
+  if (!txt || !sel.anchorNode || !$('fullContent').contains(sel.anchorNode)) return;
+  const P = getPage(IX, curPage);
+  e.clipboardData.setData('text/plain', txt + '\n\n' + cite(P.book, P.page)); e.preventDefault();
+  toast('نُسخ النص مع الإحالة');
+});
+// تقليب الصفحات بالسحب في الهاتف
+(() => {
+  let x0 = null, y0 = 0, t0 = 0;
+  document.addEventListener('touchstart', e => { if (currentView !== 'page' || e.touches.length !== 1 || !e.target.closest('#readerMain')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Date.now() - t0 > 600 || Math.abs(dx) < 70 || Math.abs(dy) > 45 || String(window.getSelection() || '')) return;
+    turnPage(dx > 0 ? 1 : -1);   // السحب إلى اليمين: الصفحة التالية (اتجاه الكتاب العربي)
+  }, { passive: true });
+})();
 
-// ---------- التنقل ----------
+// ---------- التنقل (زر الرجوع في الهاتف لا يخرج من الموقع) ----------
 function showView(v) {
   currentView = v;
   $('searchView').style.display = v === 'search' ? '' : 'none';
   $('listView').style.display = v === 'list' ? '' : 'none';
   $('tocView').style.display = v === 'toc' ? '' : 'none';
-  $('fullView').style.display = v === 'page' ? '' : 'none';
+  $('bookView').style.display = v === 'page' ? '' : 'none';
+  document.body.classList.toggle('in-reader', v === 'page');
   $('navBack').hidden = v === 'search';
   toggleSide(false);
 }
 function updateNav(which) { document.querySelectorAll('.nav-link[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === which)); }
-function navigateTo(h, replace = false) { if (location.hash === h) return handleRoute(); if (replace) history.replaceState({}, '', h); else history.pushState({}, '', h); handleRoute(); }
+const isHomeHash = h => !h || h === '#' || h === '#search';
+function setupAppHistory() {
+  const st = history.state || {};
+  if (st.app) { historyArmed = st.app !== 'guard'; return; }
+  history.replaceState({ app: 'guard' }, '', location.hash || '#search');
+  historyArmed = false;
+  if (navigator.userActivation && navigator.userActivation.hasBeenActive) armAppHistory();
+}
+function armAppHistory() {
+  if (historyArmed) return;
+  const st = history.state || {};
+  if (!st.app) return;
+  if (st.app !== 'guard') { historyArmed = true; return; }
+  historyArmed = true;
+  history.pushState({ app: isHomeHash(location.hash) ? 'home' : 'page' }, '', location.hash || '#search');
+}
+['pointerup', 'touchend', 'keydown', 'click'].forEach(ev => window.addEventListener(ev, armAppHistory, { capture: true, passive: true }));
+function navigateTo(route, replace = false) {
+  try { history.replaceState(Object.assign({}, history.state || {}, { y: window.scrollY }), '', location.hash || '#search'); } catch (e) {}
+  if (location.hash === route && !replace) { handleRoute(); return; }
+  if (replace) history.replaceState({ app: 'page' }, '', route);
+  else history.pushState({ app: isHomeHash(route) ? 'home' : 'page' }, '', route);
+  handleRoute();
+}
 function goHome() { navigateTo('#search'); }
-function appBack() { if (history.length > 1) history.back(); else goHome(); }
+function appBack() { const st = history.state || {}; if (st.app === 'page') history.back(); else goHome(); }
+window.addEventListener('popstate', e => {
+  const st = e.state || {};
+  if ($('settingsPanel').classList.contains('open')) closeSettings();
+  if (st.app === 'guard') {
+    historyArmed = false;
+    if (currentView !== 'search' || !isHomeHash(location.hash)) {   // من صفحة داخلية: إلى الرئيسية لا الخروج
+      history.replaceState({ app: 'guard' }, '', '#search'); armAppHistory(); handleRoute(); return;
+    }
+    const now = Date.now();
+    if (now - lastExitBackAt < 2500) { history.back(); return; }
+    lastExitBackAt = now; armAppHistory();
+    toast('اضغط «رجوع» مرة أخرى للخروج من الموقع');
+    return;
+  }
+  restoringScroll = typeof st.y === 'number' ? st.y : null;
+  handleRoute();
+  if (restoringScroll !== null) {
+    const y = restoringScroll;
+    requestAnimationFrame(() => setTimeout(() => { window.scrollTo(0, y); restoringScroll = null; }, 30));
+  }
+});
 function handleRoute() {
   if (!IX) return;
   const h = location.hash || '#search';
+  const top = () => { if (restoringScroll === null) window.scrollTo(0, 0); };
   let m;
-  if (h === '#search' || h === '#') { showView('search'); updateNav(lastResult ? 'results' : 'home'); window.scrollTo(0, 0); }
-  else if (h === '#results') { showView('search'); updateNav('results'); if (lastResult) requestAnimationFrame(() => scrollToResults('auto')); }
-  else if (h === '#books') { showView('list'); updateNav('list'); renderList(); window.scrollTo(0, 0); }
-  else if ((m = h.match(/^#book\/(\d+)/))) { showView('toc'); updateNav('list'); renderToc(+m[1]); window.scrollTo(0, 0); }
+  if (h === '#search' || h === '#') { showView('search'); updateNav(lastResult ? 'results' : 'home'); top(); }
+  else if (h === '#results') {
+    showView('search'); updateNav('results');
+    if (lastResult && restoringScroll === null) requestAnimationFrame(() => {
+      const c = lastOpened >= 0 && $('rc' + lastOpened);
+      document.querySelectorAll('.res-card.visited').forEach(x => x.classList.remove('visited'));
+      if (c) { c.classList.add('visited'); const bar = document.querySelector('.site-header'); window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 16 }); }
+      else scrollToResults('auto');
+    });
+    else if (lastResult && lastOpened >= 0) { const c = $('rc' + lastOpened); document.querySelectorAll('.res-card.visited').forEach(x => x.classList.remove('visited')); if (c) c.classList.add('visited'); }
+  }
+  else if (h === '#books') { showView('list'); updateNav('list'); renderList(); top(); }
+  else if ((m = h.match(/^#book\/(\d+)/))) { showView('toc'); updateNav('list'); renderToc(+m[1]); top(); }
   else if ((m = h.match(/^#p\/(\d+)/))) { showView('page'); updateNav(''); renderPage(+m[1]); }
   else { showView('search'); updateNav('home'); }
 }
-window.addEventListener('popstate', handleRoute);
 window.addEventListener('scroll', () => { $('toTop')?.classList.toggle('show', window.scrollY > 700); }, { passive: true });
 document.addEventListener('keydown', e => {
   if (currentView !== 'page' || /input|textarea|select/i.test(e.target.tagName)) return;
   const P = getPage(IX, curPage);
-  if (e.key === 'ArrowLeft' && P.next) navigateTo('#p/' + P.next, true);
-  if (e.key === 'ArrowRight' && P.prev) navigateTo('#p/' + P.prev, true);
+  if (e.key === 'ArrowLeft' && P.next) turnPage(1);
+  if (e.key === 'ArrowRight' && P.prev) turnPage(-1);
 });
 
 // ---------- الإعدادات ----------
@@ -332,6 +443,7 @@ function renderSettings() {
     <span class="theme-prev" style="--c-acc:${a}"><span class="t1" style="background:${p}"></span><span style="background:${bg}"></span></span><span class="theme-name">${name}</span></button>`).join('');
   seg('segFont', 'font', [['plex', 'بلكس العصري'], ['amiri', 'الأميري'], ['naskh', 'النسخ'], ['cairo', 'القاهرة']]);
   seg('segLh', 'lh', [['1.7', 'متقارب'], ['2', 'متوسط'], ['2.35', 'واسع']]);
+  seg('segAlign', 'align', [['start', 'إلى اليمين (أنسب)'], ['justify', 'مضبوطة الطرفين']]);
   seg('segPhoto', 'photo', [['on', 'إظهار'], ['off', 'إخفاء']]);
   seg('segSort', 'sort', [['hits', 'الأكثر ذكرًا'], ['order', 'ترتيب الكتب والصفحات']]);
   seg('segFoot', 'foot', [['all', 'النص والحواشي'], ['body', 'النص دون الحواشي']]);
@@ -353,7 +465,8 @@ loadData().then(() => {
   if (!IX) return;
   renderStats();
   $('loadingOverlay').style.display = 'none';
-  if (!location.hash) history.replaceState({}, '', '#search');
+  if (!location.hash) history.replaceState(history.state, '', '#search');
+  setupAppHistory();
   handleRoute();
 }).catch(err => {
   console.error(err);

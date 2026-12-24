@@ -73,7 +73,7 @@ export default {
 
 // ==================== خادم MCP ====================
 const INSTRUCTIONS = `قاعدة بيانات الكبيطي: النص الكامل لكتب عزيز الكبيطي الإدريسي الحسني (${DATA.books.length} كتابًا، ${DATA.pages.length} صفحة) مع أرقام الصفحات المطبوعة والأبواب والحواشي. ` +
-  `ابدأ بـ search_books (mode: phrase للعبارة كما هي، all لكل الكلمات في الصفحة، any لأي كلمة، root لكل الصيغ من الجذر مثل كشف ← المكاشفة، الكشوفات). ` +
+  `ابدأ بـ search_books (mode: smart الافتراضي يقدّم الصفحات التي فيها الكلمات متتالية ثم المتقاربة ثم المتفرقة، phrase للعبارة كما هي فقط، all لكل الكلمات في الصفحة، any لأي كلمة، root لكل الصيغ من الجذر مثل كشف ← المكاشفة، الكشوفات). ` +
   `ثم اقرأ الصفحة كاملة بـ get_page قبل نسبة أي كلام إلى الكبيطي، وأحِل دائمًا إلى: اسم الكتاب، ص (الرقم المطبوع). ` +
   `get_toc يعطي فهرس كتاب، وsearch_titles يبحث في عناوين الأبواب والفصول، وlist_books يعرض الكتب. لا تنسب إليه ما لم يرد في النتائج بنصه. يُكتب اسمه «الكبيطي» بالكاف.`;
 const TOOLS = [
@@ -82,7 +82,7 @@ const TOOLS = [
   { name: 'search_books', description: 'البحث في نصوص كتب الكبيطي وحواشيها. يعيد الصفحات المطابقة مع اسم الكتاب ورقم الصفحة المطبوعة والباب ومقتطفات، وتوزيع النتائج على الكتب.',
     inputSchema: { type: 'object', properties: {
       query: { type: 'string', description: 'الكلمة أو العبارة (لا حاجة إلى التشكيل أو ضبط الهمزات)' },
-      mode: { type: 'string', enum: ['phrase', 'all', 'any', 'root'], description: 'phrase: العبارة كما هي (الافتراضي) | all: كل الكلمات في الصفحة | any: أي كلمة | root: كل الصيغ من الجذر' },
+      mode: { type: 'string', enum: ['smart', 'phrase', 'all', 'any', 'root'], description: 'smart: البحث الذكي (الافتراضي): المتتالية أولًا ثم المتقاربة ثم المتفرقة | phrase: العبارة كما هي | all: كل الكلمات في الصفحة | any: أي كلمة | root: كل الصيغ من الجذر' },
       book: { type: 'integer', description: 'رقم الكتاب لحصر البحث فيه (من list_books)' },
       smart: { type: 'boolean', description: 'توحيد الهمزات والتاءات والتشكيل (الافتراضي true)' },
       sort: { type: 'string', enum: ['hits', 'order'], description: 'hits: الأكثر ذكرًا أولًا (الافتراضي) | order: بترتيب الكتب والصفحات' },
@@ -106,9 +106,9 @@ function callTool(name, a = {}) {
   if (name === 'search_books') {
     const lim = Math.max(1, Math.min(+a.limit || 20, 100));
     const r = search(IX, String(a.query || ''), { mode: a.mode, book: a.book, smart: a.smart, sort: a.sort, limit: lim, offset: +a.offset || 0, includeContents: !!a.include_printed_contents, snippets: 3 });
-    return { query: r.query, mode: r.mode, total_pages: r.totalPages, total_hits: r.totalHits, per_book: r.perBook, offset: +a.offset || 0, returned: r.results.length,
+    return { query: r.query, mode: r.mode, ...(r.tiers ? { tiers: r.tiers } : {}), total_pages: r.totalPages, total_hits: r.totalHits, per_book: r.perBook, offset: +a.offset || 0, returned: r.results.length,
       next_offset: (+a.offset || 0) + r.results.length < r.totalPages ? (+a.offset || 0) + r.results.length : null,
-      hits: r.results.map(h => ({ page_id: h.page_id, book: h.book, book_title: h.book_title, page: h.page, section: h.section, hits: h.hits, snippets: h.snippets.map(s => (s.footnote ? '[حاشية] ' : '') + s.text) })) };
+      hits: r.results.map(h => ({ page_id: h.page_id, book: h.book, book_title: h.book_title, page: h.page, section: h.section, hits: h.hits, ...(h.match ? { match: h.match } : {}), snippets: h.snippets.map(s => (s.footnote ? '[حاشية] ' : '') + s.text) })) };
   }
   if (name === 'get_page') {
     let id = +a.page_id || 0;

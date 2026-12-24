@@ -126,16 +126,18 @@ function formsOf(IX, w) {
 function countSub(hay, needle) { let c = 0, i = 0; while ((i = hay.indexOf(needle, i)) !== -1) { c++; i += needle.length; } return c; }
 
 /**
- * mode: phrase (عبارة كما كُتبت، الافتراضي) | all (كل الكلمات في الصفحة) | any (أي كلمة) | root (كل الصيغ من الجذر)
+ * mode: smart (الذكي، الافتراضي: الكلمات المتتالية أولًا، ثم المتقاربة، ثم المتفرقة، ثم أي كلمة إن لم يوجد غيرها)
+ *       | phrase (عبارة كما كُتبت) | all (كل الكلمات في الصفحة) | any (أي كلمة) | root (كل الصيغ من الجذر)
  * smart: توحيد الهمزات والتاءات والتشكيل (افتراضي true). بدونه يُبحث بالنص كما كُتب حرفيًا.
  */
 export function search(IX, query, opt = {}) {
   const t0 = Date.now();
-  const mode = opt.mode || 'phrase', smart = opt.smart !== false, book = opt.book ? +opt.book : 0;
+  const mode = opt.mode || 'smart', smart = opt.smart !== false, book = opt.book ? +opt.book : 0;
   const includeContents = !!opt.includeContents, footnotes = opt.footnotes !== false;
   const q = (query || '').trim();
   const empty = { query: q, mode, results: [], totalPages: 0, totalHits: 0, perBook: [], ms: 0, terms: [] };
   if (q.length < 2) return empty;
+  if (mode === 'smart') return smartSearch(IX, q, opt, t0, empty);
   let tests, terms;
   if (mode === 'phrase') {
     const nq = smart ? norm(q).replace(/\s+/g, ' ') : q;
@@ -190,6 +192,66 @@ export function search(IX, query, opt = {}) {
   };
 }
 
+// ---- البحث الذكي: بلا إعدادات، يقدّم الكلمات المتتالية كما كُتبت على غيرها ----
+const LET = '\\u0621-\\u064aa-z0-9';
+const WORD_RE = new RegExp('[' + LET + ']+', 'g');
+const TIER_LABEL = ['بعض الكلمات', 'كل الكلمات متفرقة', 'كل الكلمات متقاربة', 'العبارة متصلة'];
+function smartSearch(IX, q, opt, t0, empty) {
+  const smart = opt.smart !== false, book = opt.book ? +opt.book : 0;
+  const includeContents = !!opt.includeContents, footnotes = opt.footnotes !== false;
+  const ts = [...new Set(smart ? tokens(q) : q.split(/\s+/).filter(Boolean))];
+  if (!ts.length) return empty;
+  const multi = ts.length > 1;
+  const phraseRe = multi ? new RegExp(ts.map(esc).join('[' + LET + ']*[^' + LET + ']+[' + LET + ']*'), 'g') : null;
+  const win = ts.length + 4;
+  const scored = []; let anyMode = false;
+  const from = book ? IX.bookStart.get(book) : 0;
+  const scan = (needAll) => {
+    for (let i = from || 0; i < IX.pages.length; i++) {
+      const p = IX.pages[i];
+      if (book && p[0] !== book) break;
+      if (p[5] && !includeContents) continue;
+      let n = smart ? IX.N[i] : IX.L[i].join('\n');
+      if (!footnotes) n = smart ? norm(p[3] || '') : (p[3] || '');
+      let hits = 0, distinct = 0;
+      for (const t of ts) { const c = countSub(n, t); if (c) { hits += c; distinct++; } }
+      if (!hits || (needAll && distinct < ts.length)) continue;
+      let tier = 0, phrase = 0;
+      if (distinct === ts.length) {
+        tier = 1;
+        if (multi) {
+          phrase = (n.match(phraseRe) || []).length;
+          if (phrase) tier = 3;
+          else {   // كل الكلمات في نافذة قصيرة؟
+            const words = n.match(WORD_RE) || [], last = new Array(ts.length).fill(-1e9);
+            for (let w = 0; w < words.length && tier < 2; w++) {
+              ts.forEach((t, k) => { if (words[w].includes(t)) last[k] = w; });
+              if (Math.min(...last) > w - win) tier = 2;
+            }
+          }
+        } else tier = 3;
+      }
+      scored.push({ i, hits, tier, phrase, distinct, score: tier * 1e7 + phrase * 1e5 + distinct * 1e4 + Math.min(hits, 9999) });
+    }
+  };
+  scan(true);
+  if (!scored.length && multi) { anyMode = true; scan(false); }
+  const perBook = new Map(); let totalHits = 0;
+  const tiers = [0, 0, 0, 0];
+  for (const r of scored) { totalHits += r.hits; perBook.set(IX.pages[r.i][0], (perBook.get(IX.pages[r.i][0]) || 0) + 1); tiers[r.tier]++; }
+  if (opt.sort === 'order') scored.sort((a, b) => a.i - b.i);
+  else scored.sort((a, b) => b.score - a.score || a.i - b.i);
+  const terms = multi ? [q.replace(/\s+/g, ' '), ...ts] : ts;
+  const off = opt.offset || 0, lim = Math.min(opt.limit || 50, 500);
+  const out = scored.slice(off, off + lim).map(r => Object.assign(hitInfo(IX, r.i, r.hits, terms, 'smart', smart, opt.snippets ?? 3), { tier: r.tier, match: TIER_LABEL[r.tier] }));
+  return {
+    query: q, mode: 'smart', smart, terms, anyFallback: anyMode, tiers: { phrase: tiers[3], near: tiers[2], all: tiers[1], some: tiers[0] },
+    totalPages: scored.length, totalHits, ms: Date.now() - t0,
+    perBook: [...perBook].map(([b, c]) => ({ book: b, title: IX.bookTitle.get(b), pages: c })).sort((a, b) => b.pages - a.pages),
+    results: out, all: opt.keepAll ? scored.map(r => r.i) : undefined, tierOf: opt.keepAll ? new Map(scored.map(r => [r.i, r.tier])) : undefined,
+  };
+}
+
 export function termRegex(terms, mode, smart) {
   const ps = (terms || []).filter(Boolean).sort((a, b) => b.length - a.length)
     .map(t => smart || mode === 'root' ? smartPattern(t) : esc(t));
@@ -200,11 +262,18 @@ function hitInfo(IX, i, hits, terms, mode, smart, nSnip) {
   const p = IX.pages[i];
   const nt = terms.map(t => norm(t)).filter(Boolean);
   const snippets = [];
-  for (const line of IX.L[i]) {
+  let lines = IX.L[i], pre = null;
+  if (mode === 'smart' && nt.length > 1) {   // الأسطر التي فيها العبارة متصلة أولًا، ثم الأكثر كلمات
+    const ws = nt.slice(1); pre = new RegExp(ws.map(esc).join('[' + LET + ']*[^' + LET + ']+[' + LET + ']*'));
+    const sc = l => { const nl = norm(l); return (pre.test(nl) ? 100 : 0) + ws.filter(t => nl.includes(t)).length; };
+    lines = lines.map((l, k) => [sc(l), k, l]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, nSnip).map(x => x[2]);
+  }
+  for (const line of lines) {
     if (snippets.length >= nSnip) break;
     const nl = norm(line);
-    const pos = Math.min(...nt.map(t => { const k = nl.indexOf(t); return k < 0 ? 1e9 : k; }));
+    let pos = Math.min(...nt.map(t => { const k = nl.indexOf(t); return k < 0 ? 1e9 : k; }));
     if (pos === 1e9) continue;
+    if (pre) { const k = nl.search(pre); if (k >= 0) pos = k; }
     const foot = line.startsWith('\u2063');
     let s = foot ? line.slice(1) : line;
     // مقتطف حول موضع الكلمة (≈ 240 حرفًا)
