@@ -52,25 +52,20 @@ jobs:
         run: npm ci
       - if: env.HAS_CF == 'true'
         run: python3 tools/build.py
-      - name: بناء الموقع الثابت لـ Cloudflare Pages
+      - name: بناء الموقع وخادم MCP لـ Cloudflare Pages
         if: env.HAS_CF == 'true'
-        run: python3 tools/build_static.py
+        run: |
+          python3 tools/build_static.py
+          python3 tools/build_pages_worker.py
         env:
           ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
-      - name: نشر الموقع على kobaiti.pages.dev
+      - name: نشر الموقع وخادم MCP على kobaiti.pages.dev
         if: env.HAS_CF == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          npx wrangler pages project create kobaiti --production-branch main || true
-          npx wrangler pages deploy _site --project-name kobaiti --branch main --commit-dirty=true
-      - name: نشر خادم MCP (kobaiti-mcp)
-        if: env.HAS_CF == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: 67fb83e15868b7ce037926edaf5eeac8
-          secrets: |
-            ACCESS_KEY
-        env:
           ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
+        run: |
+          rm -f wrangler.toml.pages; mv wrangler.toml wrangler.toml.worker
+          npx wrangler pages project create kobaiti --production-branch main || true
+          printf '%s' "$ACCESS_KEY" | npx wrangler pages secret put ACCESS_KEY --project-name kobaiti
+          npx wrangler pages deploy _site --project-name kobaiti --branch main --commit-dirty=true

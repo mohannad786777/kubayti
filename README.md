@@ -7,7 +7,7 @@
 - الموقع (GitHub Pages): `https://mohannad786777.github.io/kubayti/`  (يطلب المفتاح مرة واحدة على كل جهاز)
 - دخول مباشر: `https://mohannad786777.github.io/kubayti/?key=<المفتاح>`
 - الموقع على Cloudflare Pages (مثل موقع مسيلمة): `https://kobaiti.pages.dev/`
-- خادم MCP لـ Claude (Cloudflare): `https://kobaiti-mcp.<اسم-حسابك>.workers.dev/mcp/<المفتاح>`
+- خادم MCP لـ Claude (على العنوان نفسه): `https://kobaiti.pages.dev/mcp/<المفتاح>`
   يضاف في claude.ai: الإعدادات ← Connectors ← Add custom connector ← الصق العنوان.
 
 المستودع ظاهر، فالنصوص ظاهرة فيه. المفتاح يمنع فتح الموقع فقط، ولا يُكتب في الصفحة إلا بصمته.
@@ -16,7 +16,6 @@
 أسرار المستودع: Settings ← Secrets and variables ← Actions ← New repository secret:
 - `ACCESS_KEY` = المفتاح السري (طويل: 20 حرفًا فأكثر) — للموقع ولخادم MCP معًا
 - `CLOUDFLARE_API_TOKEN` = رمز Cloudflare (My Profile ← API Tokens ← قالب «Edit Cloudflare Workers»)
-- `CLOUDFLARE_ACCOUNT_ID` = رقم الحساب من صفحة Workers & Pages
 
 وفي Settings ← Pages ← Source اختر «GitHub Actions». ثم Actions ← deploy-kubayti ← Run workflow.
 
