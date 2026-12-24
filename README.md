@@ -6,9 +6,9 @@
 ## العناوين
 - الموقع (GitHub Pages): `https://mohannad786777.github.io/kubayti/`  (يطلب المفتاح مرة واحدة على كل جهاز)
 - دخول مباشر: `https://mohannad786777.github.io/kubayti/?key=<المفتاح>`
-- خادم MCP لـ Claude (Cloudflare): `https://kubayti-db.<اسم-حسابك>.workers.dev/mcp/<المفتاح>`
+- الموقع على Cloudflare Pages (مثل موقع مسيلمة): `https://kobaiti.pages.dev/`
+- خادم MCP لـ Claude (Cloudflare): `https://kobaiti-mcp.<اسم-حسابك>.workers.dev/mcp/<المفتاح>`
   يضاف في claude.ai: الإعدادات ← Connectors ← Add custom connector ← الصق العنوان.
-- نسخة من الموقع على Cloudflare أيضًا: `https://kubayti-db.<اسم-حسابك>.workers.dev/`
 
 المستودع ظاهر، فالنصوص ظاهرة فيه. المفتاح يمنع فتح الموقع فقط، ولا يُكتب في الصفحة إلا بصمته.
 
