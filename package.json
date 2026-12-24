@@ -1,0 +1,11 @@
+{
+  "name": "kubayti-db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "dev": "python3 tools/build.py && wrangler dev",
+    "deploy": "python3 tools/build.py && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.20.0" }
+}

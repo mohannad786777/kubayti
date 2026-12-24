@@ -1,0 +1,18 @@
+# قاعدة بيانات الكبيطي — Cloudflare Workers
+name = "kubayti-db"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+preview_urls = false
+
+[[rules]]
+type = "Text"
+globs = ["**/*.txt", "**/*.html"]
+fallthrough = true
+
+[[rules]]
+type = "Data"
+globs = ["**/*.webp", "**/*.jpg"]
+fallthrough = true
+
+# المفتاح السري لا يُكتب هنا. يُضبط مرة واحدة:  npx wrangler secret put ACCESS_KEY

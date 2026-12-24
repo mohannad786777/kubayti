@@ -1,0 +1,62 @@
+# نشر قاعدة بيانات الكبيطي تلقائيًا عند كل تحديث في main (أو يدويًا من Actions):
+#  1) الموقع على GitHub Pages
+#  2) خادم MCP (مع نسخة من الموقع) على Cloudflare Workers
+name: deploy-kubayti
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: kubayti-deploy
+  cancel-in-progress: true
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: بناء الموقع الثابت
+        run: python3 tools/build_static.py
+        env:
+          ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - if: env.HAS_CF != 'true'
+        run: echo "::warning::رمز Cloudflare غير موجود في أسرار المستودع، فلم يُنشر خادم MCP بعد"
+      - if: env.HAS_CF == 'true'
+        uses: actions/checkout@v4
+      - if: env.HAS_CF == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: env.HAS_CF == 'true'
+        run: npm ci
+      - if: env.HAS_CF == 'true'
+        run: python3 tools/build.py
+      - if: env.HAS_CF == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          secrets: |
+            ACCESS_KEY
+        env:
+          ACCESS_KEY: ${{ secrets.ACCESS_KEY }}

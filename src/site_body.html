@@ -1,0 +1,192 @@
+<div class="site-wrapper" id="mainApp">
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-spinner"></div>
+  <p class="loading-text">جاري تحميل قاعدة البيانات...</p>
+  <p class="loading-progress" id="loadingProgress" style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">0%</p>
+</div>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand" onclick="goHome()">
+          <div class="brand-icon"><img src="/img/logo-96.webp" srcset="/img/logo-96.webp 1x, /img/logo-192.webp 2x" alt="الكبيطي" class="brand-logo" width="40" height="40" decoding="async"></div>
+          <div class="brand-text">
+            <span class="brand-title">قاعدة بيانات الكبيطي</span>
+            <span class="brand-subtitle">كتب الدجال الكبيطي</span>
+          </div>
+        </div>
+        <nav class="header-nav">
+          <button class="nav-link nav-back" id="navBack" onclick="appBack()" aria-label="رجوع" title="رجوع" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>رجوع</span></button>
+          <button class="nav-link active" data-nav="home" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></button>
+          <button class="nav-link" data-nav="results" id="navResults" onclick="navigateTo('#results')" aria-label="نتائج البحث" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M8 8.5h4"/></svg><span>نتائج البحث</span></button>
+          <button class="nav-link" data-nav="list" onclick="navigateTo('#books')" aria-label="فهرس الكتب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7"/><path d="M9 11h7"/></svg><span>فهرس الكتب</span></button>
+        </nav>
+        <div class="header-actions">
+          <div class="font-size-controls" dir="ltr" title="حجم الخط"><button class="fs-btn fs-dec" onclick="changeFontScale(-1)" aria-label="تصغير الخط" title="تصغير الخط">A<span>−</span></button><button class="fs-pct" onclick="resetFontScale()" title="إعادة الخط إلى 100%">100%</button><button class="fs-btn fs-inc" onclick="changeFontScale(1)" aria-label="تكبير الخط" title="تكبير الخط">A<span>+</span></button></div>
+          <button class="settings-btn" onclick="openSettings()" aria-label="الإعدادات" title="الإعدادات والتصميمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+          <button class="header-search-btn" onclick="document.getElementById('mainSearch')?.focus(); goHome();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>بحث...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- البحث -->
+    <div id="searchView">
+      <section class="hero">
+        <picture class="hero-photo" aria-hidden="true">
+          <source media="(max-width: 768px)" srcset="/img/hero-520.webp">
+          <img src="/img/hero-900.webp" alt="" fetchpriority="high" decoding="async">
+        </picture>
+        <div class="container">
+          <div class="hero-content">
+            <h1 class="hero-title">قاعدة بيانات: كتب الكبيطي</h1>
+            <div class="search-container">
+              <div class="search-form">
+                <div class="search-input-wrapper">
+                  <input type="text" id="mainSearch" class="search-input" placeholder="ابحث عن كلمة، أو عبارة، أو موضوع..."
+                    oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') doSearch()" onfocus="showSearchHistory()" autocomplete="off">
+                  <div class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+                </div>
+                <button class="search-btn" onclick="doSearch()">بحث</button>
+              </div>
+            </div>
+            <div class="search-options">
+              <div class="source-switch" role="radiogroup" aria-label="قسم القاعدة">
+                <button type="button" class="source-btn active" data-arc="b" role="radio" aria-checked="true" onclick="setSection('b')">الكتب</button>
+                <button type="button" class="source-btn disabled" data-arc="t" role="radio" aria-checked="false" onclick="setSection('t')">الحلقات المفرغة<span class="soon">قريبًا</span></button>
+              </div>
+              <button type="button" id="smartToggleBtn" class="search-mode-btn active" onclick="toggleSmartMode()"></button>
+            </div>
+            <div class="search-options" style="margin-top:10px">
+              <div class="mode-switch" role="radiogroup" aria-label="نوع البحث">
+                <button class="mode-btn active" data-mode="phrase" onclick="setMode('phrase')" title="العبارة كما كتبتها">عبارة</button>
+                <button class="mode-btn" data-mode="all" onclick="setMode('all')" title="كل الكلمات في الصفحة نفسها">كل الكلمات</button>
+                <button class="mode-btn" data-mode="any" onclick="setMode('any')" title="أي كلمة منها">أي كلمة</button>
+                <button class="mode-btn" data-mode="root" onclick="setMode('root')" title="كل الصيغ من الجذر: كشف ← الكشف، المكاشفة، انكشف...">الجذر</button>
+              </div>
+              <select id="bookFilter" class="book-filter" onchange="onBookFilter()" aria-label="البحث في كتاب"><option value="0">في كل الكتب</option></select>
+            </div>
+            <div class="hero-intro">
+              <p class="hero-subtitle">قاعدة بيانات شاملة تضم كتب عزيز الكبيطي الإدريسي الحسني (<span class="hero-count" data-stat="books">…</span> كتابًا في <span class="hero-count" data-stat="pages">…</span> صفحة) لرصد دعاويه ومغالطاته وتناقضاته، مع الإحالة إلى الكتاب والصفحة المطبوعة والباب والفصل.</p>
+              <p class="hero-subtitle hero-others">وفيها: <span class="hero-count" data-stat="words">…</span> كلمة، و<span class="hero-count" data-stat="toc">…</span> عنوانًا في الفهارس. ويضاف إليها قسم الحلقات المفرغة قريبًا.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container home-body">
+        <div class="search-history" id="searchHistory">
+          <div class="search-history-header">
+            <span class="search-history-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> عمليات البحث السابقة</span>
+            <button class="search-history-clear" onclick="clearSearchHistory()">مسح الكل</button>
+          </div>
+          <div class="search-history-items" id="searchHistoryItems"></div>
+        </div>
+
+        <h2 class="results-heading" id="resultsHeading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M8 8.5h4"/></svg><span>نتائج البحث عن: «<span class="rq" id="resultsHeadingQuery"></span>» <span id="resultsHeadingWhere"></span></span></h2>
+        <div class="results-summary" id="resultsSummary">
+          <div class="results-info">
+            <div class="results-stat"><div class="results-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+              <div class="results-stat-text"><span class="results-stat-value" id="bookCount">0</span><span class="results-stat-label">كتب</span></div></div>
+            <div class="results-stat"><div class="results-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+              <div class="results-stat-text"><span class="results-stat-value" id="epCount">0</span><span class="results-stat-label">صفحات مطابقة</span></div></div>
+            <div class="results-stat"><div class="results-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+              <div class="results-stat-text"><span class="results-stat-value" id="hitCount">0</span><span class="results-stat-label">مرات الذكر</span></div></div>
+          </div>
+          <button class="results-clear" onclick="clearSearch()">مسح البحث</button>
+        </div>
+        <div class="by-book" id="byBook"></div>
+        <div class="episodes-grid" id="results"></div>
+        <button class="more-results" id="moreResults" onclick="showMore()" hidden>عرض المزيد</button>
+
+        <div class="cta-banner" id="ctaBanner" onclick="navigateTo('#books')">
+          <div class="cta-content">
+            <div class="cta-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <h3 class="cta-title">تصفح فهرس الكتب الكامل</h3>
+            <p class="cta-subtitle">استعرض الكتب وفهارسها واقرأ صفحاتها كما في المطبوع</p>
+          </div>
+        </div>
+        <div class="mission-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>رصد الدعاوى والمغالطات</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- فهرس الكتب -->
+    <div id="listView" style="display: none;">
+      <section class="container list-body">
+        <div class="directory-header">
+          <div><h1 class="directory-title">فهرس الكتب <span class="directory-count" id="listCount"></span></h1></div>
+          <div class="directory-search"><input type="text" id="listFilter" placeholder="ابحث في عناوين الكتب والأبواب والفصول..." oninput="renderList()"></div>
+        </div>
+        <div class="source-tabs" role="tablist" aria-label="قسم القاعدة">
+          <button type="button" class="source-tab active" data-arc="b" onclick="setSection('b')">الكتب</button>
+          <button type="button" class="source-tab" data-arc="t" onclick="setSection('t')">الحلقات المفرغة<span class="soon">قريبًا</span></button>
+        </div>
+        <div id="listContainer"></div>
+      </section>
+    </div>
+
+    <!-- فهرس كتاب -->
+    <div id="tocView" style="display: none;">
+      <section class="container list-body" id="tocContent"></section>
+    </div>
+
+    <!-- قارئ الصفحة -->
+    <div id="fullView" style="display: none;">
+      <div class="detail-nav">
+        <div class="container">
+          <div class="detail-nav-inner">
+            <div class="detail-nav-buttons">
+              <button class="btn-back" onclick="appBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19 7-7-7-7"/><path d="M19 12H5"/></svg> رجوع</button>
+              <button class="btn-home" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> الرئيسية</button>
+              <button class="btn-back btn-index" onclick="openBookToc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> فهرس الكتاب</button>
+              <button class="btn-back toc-fab" onclick="toggleSide(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> العناوين</button>
+            </div>
+            <button class="btn-copy-episode" id="copyEpisodeBtn" onclick="copyPage(this)" title="نسخ نص الصفحة مع الإحالة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span class="lbl-full">نسخ الصفحة مع الإحالة</span><span class="lbl-short">نسخ</span><span class="lbl-done">تم النسخ ✓</span>
+            </button>
+            <div class="episode-nav-inline" id="episodeNavInline">
+              <button class="ep-nav-btn" id="nextResBtn" onclick="goResult(1)" disabled title="النتيجة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+              <span class="ep-nav-info" id="resNavInfo">-</span>
+              <button class="ep-nav-btn" id="prevResBtn" onclick="goResult(-1)" disabled title="النتيجة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="container"><div id="fullContent"></div></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-text">قاعدة بيانات الكبيطي · نسخة البيانات <span id="dataVer"></span></span>
+        <span class="footer-tv"><button class="tv-toggle" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg><span>التصميمات</span></button></span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="side-backdrop" id="sideBackdrop" onclick="toggleSide(false)"></div>
+
+<div class="settings-panel" id="settingsPanel" role="dialog" aria-label="الإعدادات">
+  <div class="sp-backdrop" onclick="closeSettings()"></div>
+  <div class="sp-body">
+    <div class="sp-title">الإعدادات <button class="sp-close" onclick="closeSettings()" aria-label="إغلاق">×</button></div>
+    <div class="sp-sec"><h4>التصميم</h4><div class="themes" id="themes"></div></div>
+    <div class="sp-sec"><h4>خط القراءة</h4><div class="seg" id="segFont"></div></div>
+    <div class="sp-sec"><h4>تباعد الأسطر</h4><div class="seg" id="segLh"></div></div>
+    <div class="sp-sec"><h4>صورة الواجهة</h4><div class="seg" id="segPhoto"></div></div>
+    <div class="sp-sec"><h4>ترتيب النتائج</h4><div class="seg" id="segSort"></div></div>
+    <div class="sp-sec"><h4>البحث في</h4><div class="seg" id="segFoot"></div><p class="sp-note">صفحات الفهرس المطبوع في آخر الكتب لا تدخل في البحث حتى لا تزاحم النصوص.</p></div>
+    <div class="sp-sec"><h4>الحساب</h4><div class="seg"><button onclick="location.href='/logout'">تسجيل الخروج</button></div></div>
+  </div>
+</div>
+<div class="kb-toast" id="kbToast"></div>
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="إلى أعلى الصفحة" title="إلى أعلى الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button>
