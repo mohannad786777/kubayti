@@ -1,0 +1,37 @@
+name: deploy-ibn-rushd
+on:
+  push:
+    branches: [ibn-rushd]
+permissions:
+  contents: read
+concurrency:
+  group: ibn-rushd-deploy
+  cancel-in-progress: true
+jobs:
+  mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 67fb83e15868b7ce037926edaf5eeac8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sh build.sh
+      - name: مشروع Cloudflare
+        run: npx --yes wrangler@4 pages project create ibn-rushd --production-branch main || true
+      - name: النشر
+        run: npx --yes wrangler@4 pages deploy _site --project-name ibn-rushd --branch main --commit-dirty=true
+      - name: تجربة الخادم بعد النشر
+        run: |
+          sleep 20
+          URL=$(npx --yes wrangler@4 pages project list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s.slice(s.indexOf("["))).find(x=>(x["Project Name"]||x.name)==="ibn-rushd");console.log("https://"+(p["Project Domains"]||p.subdomain).split(",")[0].trim())})')
+          echo "URL $URL"
+          call() { curl -s -m 40 -w '\nHTTP %{http_code} %{time_total}s\n' -XPOST "$URL/mcp" -H 'content-type: application/json' -d "$1" | cut -c1-600; }
+          call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}'
+          for a in '"name":"verify_quote","arguments":{"quote":"الحكمة هي صاحبة الشريعة"}' '"name":"search","arguments":{"query":"هل يجوز تأويل ظاهر الشرع إذا خالف البرهان","limit":20}' '"name":"explain_concept","arguments":{"concept":"السببية"}' '"name":"explain_concept","arguments":{"concept":"العقل الهيولاني"}' '"name":"search","arguments":{"query":"كشف","mode":"root"}' '"name":"get_page","arguments":{"book":3,"page":292}'; do
+            for i in 1 2 3; do call "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{$a}}"; done
+          done
+          curl -s -o /dev/null -w 'root %{http_code}\n' "$URL/"; curl -s -o /dev/null -w 'data %{http_code}\n' "$URL/d/meta.json"
