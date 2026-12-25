@@ -127,11 +127,9 @@ function callTool(name, a = {}) {
 }
 
 async function mcp(req, env, path) {
-  const keyInPath = decodeURIComponent(path.replace(/^\/mcp\/?/, ''));
-  const bearer = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS' };
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (!(same(keyInPath, env.ACCESS_KEY) || same(bearer, env.ACCESS_KEY))) return json({ error: 'unauthorized' }, 401, cors);
+  // خادم MCP مفتوح بلا مفتاح (مثل خادم مسيلمة)؛ المفتاح للموقع فقط. ويقبل العنوان القديم /mcp/<أي شيء> أيضًا.
   if (req.method === 'GET') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST', ...cors } });
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: cors });
   let body; try { body = await req.json(); } catch { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400, cors); }

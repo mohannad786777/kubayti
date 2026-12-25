@@ -1,5 +1,5 @@
 """يضيف إلى _site/ برنامجًا صغيرًا (_worker.js) يشغّل خادم MCP على عنوان الموقع نفسه:
-https://kobaiti.pages.dev/mcp/<المفتاح> — وبقية الصفحات تبقى ملفات ثابتة."""
+https://kobaiti.pages.dev/mcp — وبقية الصفحات تبقى ملفات ثابتة."""
 import os, re, shutil, json
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 out = os.path.join(R, '_site', '_worker.js'); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
@@ -9,7 +9,6 @@ w = w[:a] + '''export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
     if (path === '/mcp' || path.startsWith('/mcp/')) {
-      if (!env.ACCESS_KEY) return json({ error: 'ACCESS_KEY غير مضبوط' }, 503);
       return mcp(req, env, path);
     }
     return env.ASSETS.fetch(req);
