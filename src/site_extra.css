@@ -248,3 +248,10 @@ html[data-dark] .ep-nav-btn:hover:not(:disabled), html[data-dark] .source-tab.ac
 html[data-dark] .nav-link.active, html[data-dark] .nav-back { background: var(--bg-subtle); }
 /* في القارئ: رأس الموقع يمرّ مع التمرير، وشريط القارئ يبقى ثابتًا في الأعلى */
 body.in-reader .site-header { position: relative; }
+/* البحث المتقدم (مثل قسم الحلقات) */
+.adv-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e0583f; margin-inline-start: 4px; vertical-align: middle; }
+.adv-panel[hidden] { display: none !important; }
+.adv-panel { flex-direction: column; align-items: center; gap: 10px; }
+.adv-panel .adv-note { margin: 0; color: rgba(255,255,255,.72); font-size: 12.5px; line-height: 1.6; text-align: center; }
+.nav-note { font-size: 13px !important; opacity: .85; }
+.adv-dot[hidden] { display: none !important; }

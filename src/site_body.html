@@ -59,8 +59,9 @@
                 <button type="button" class="source-btn" data-arc="t" role="radio" aria-checked="false" onclick="setSection('t')">الحلقات المفرغة</button>
               </div>
               <button type="button" id="smartToggleBtn" class="search-mode-btn active" onclick="toggleSmartMode()"></button>
+              <button type="button" id="advBtn" class="search-mode-btn" onclick="toggleAdv()" aria-expanded="false" aria-controls="advPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg> البحث المتقدم<span class="adv-dot" id="advDot" hidden></span></button>
             </div>
-            <div class="search-options" style="margin-top:10px">
+            <div class="search-options adv-panel" id="advPanel" style="margin-top:10px" hidden>
               <div class="mode-switch" role="radiogroup" aria-label="نوع البحث">
                 <button class="mode-btn active" data-mode="smart" onclick="setMode('smart')" title="بلا إعدادات: الصفحات التي فيها كلماتك متتالية أولًا، ثم المتقاربة، ثم المتفرقة">ذكي</button>
                 <button class="mode-btn" data-mode="phrase" onclick="setMode('phrase')" title="العبارة كما كتبتها فقط">عبارة</button>
@@ -69,10 +70,12 @@
                 <button class="mode-btn" data-mode="root" onclick="setMode('root')" title="كل الصيغ من الجذر: كشف ← الكشف، المكاشفة، انكشف...">الجذر</button>
               </div>
               <select id="bookFilter" class="book-filter" onchange="onBookFilter()" aria-label="البحث في كتاب"><option value="0">في كل الكتب</option></select>
+              <p class="adv-note">«ذكي» هو الافتراضي بلا إعدادات: الصفحات التي فيها كلماتك متتالية أولًا، ثم المتقاربة، ثم المتفرقة.</p>
             </div>
             <div class="hero-intro">
-              <p class="hero-subtitle">قاعدة بيانات شاملة تضم كتب عزيز الكبيطي الإدريسي الحسني (<span class="hero-count" data-stat="books">…</span> كتابًا في <span class="hero-count" data-stat="pages">…</span> صفحة) لرصد دعاويه ومغالطاته وتناقضاته، مع الإحالة إلى الكتاب والصفحة المطبوعة والباب والفصل.</p>
-              <p class="hero-subtitle hero-others">وفيها: <span class="hero-count" data-stat="words">…</span> كلمة، و<span class="hero-count" data-stat="toc">…</span> عنوانًا في الفهارس. وفيها أيضًا قسم <a href="episodes/" style="color:inherit;text-decoration:underline">الحلقات المفرغة</a> بالفيديو والتوقيت.</p>
+              <p class="hero-subtitle">قاعدة بيانات شاملة تضم كتب الدجال الكبيطي (<span class="hero-count" data-stat="books">…</span> كتابًا في <span class="hero-count" data-stat="pages">…</span> صفحة) لرصد دعاويه ومغالطاته وتناقضاته، مع الإحالة إلى الكتاب والصفحة المطبوعة والباب والفصل.</p>
+              <p class="hero-subtitle hero-others">وفيها: <span class="hero-count" data-stat="words">…</span> كلمة، و<span class="hero-count" data-stat="toc">…</span> عنوانًا في الفهارس. وفيها أيضًا قسم <a href="episodes/" style="color:inherit;text-decoration:underline">الحلقات المفرغة</a>: تفريغات أهم سلاسل دروسه وحلقاته بالفيديو والتوقيت.</p>
+              <p class="hero-subtitle hero-others nav-note">التنقل بين الكتب والتفريغات بزرَّي «الكتب | الحلقات المفرغة» تحت مربع البحث، والبحث يكون في القسم المحدد منهما.</p>
             </div>
           </div>
         </div>

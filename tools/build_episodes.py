@@ -89,53 +89,65 @@ def build_data(out_dir):
     open(os.path.join(R, 'src', 'episodes.json.txt'), 'w', encoding='utf-8').write(json.dumps(mcp, ensure_ascii=False, separators=(',', ':')))
     return cat['archives'][ARC]
 
-SMART_WORKER = r"""function performSearch(query, smartMode, arc) {
+SMART_WORKER = r"""function performSearch(query, smartMode, arc, opts) {
+  opts = opts || {};
   if (!query || query.length < 2) return { results: [], totalHits: 0, totalEpisodes: 0, searchTime: 0 };
   const startTime = performance.now();
-  const results = [];
-  const normQ = normAr(query).replace(/\s+/g, ' ').trim();
-  const words = smartMode ? [...new Set(normQ.split(' ').filter(w => w.length >= 2))] : [];
-  const multi = words.length > 1;
-  const LABEL = ['', 'كل الكلمات متفرقة', 'كل الكلمات متقاربة', 'العبارة متصلة'];
-  let totalHits = 0;
+  const mode = opts.mode || 'smart', sort = opts.sort || 'rel', titlesOnly = !!opts.titles;
+  const yFrom = +opts.yFrom || 0, yTo = +opts.yTo || 9999;
+  const Q = (smartMode ? normAr(query) : query).replace(/\s+/g, ' ').trim();
+  let W = [...new Set(Q.split(' ').filter(w => w.length >= 2))]; if (!W.length) W = [Q];
+  const multi = W.length > 1;
+  const LABEL = ['بعض الكلمات', 'كل الكلمات متفرقة', 'كل الكلمات متقاربة', 'العبارة متصلة'];
+  const cnt = (t, w) => (t.length && t.includes(w)) ? t.split(w).length - 1 : 0;
+  const snip = seg => ({ ts: fmtSec(seg.sec), sec: seg.sec, text: seg.txt.substring(0, 200) });
+  const results = []; let totalHits = 0;
   for (const ep of (ARCHIVES[arc] || [])) {
-    let hits = 0, tier = 0, firstMatchSec = -1, near = 0;
-    const phraseSnips = [], nearSnips = [], seen = new Set(words.length ? [] : null);
-    const segs = ep.segments;
-    for (let k = 0; k < segs.length; k++) {
-      const seg = segs[k];
-      let c = 0;
-      if (smartMode) { if (seg.txtNorm.includes(normQ)) c = seg.txtNorm.split(normQ).length - 1; }
-      else if (seg.txt.includes(query)) c = seg.txt.split(query).length - 1;
-      if (c) {
-        hits += c; tier = 3;
-        if (firstMatchSec < 0) firstMatchSec = seg.sec;
-        if (phraseSnips.length < 3) phraseSnips.push({ ts: fmtSec(seg.sec), sec: seg.sec, text: seg.txt.substring(0, 200) });
-      } else if (multi) {
-        const w2 = seg.txtNorm + ' ' + (segs[k + 1] ? segs[k + 1].txtNorm : '');
-        if (words.every(w => w2.includes(w)) && words.some(w => seg.txtNorm.includes(w))) {
-          near++;
-          if (nearSnips.length < 3) nearSnips.push({ ts: fmtSec(seg.sec), sec: seg.sec, text: seg.txt.substring(0, 200) });
-        }
+    const y = +String(ep.date).slice(-4); if (y < yFrom || y > yTo) continue;
+    const TT = smartMode ? ep.titleNorm : ep.title;
+    const tPhrase = cnt(TT, Q) > 0, tAll = W.every(w => TT.includes(w)), tAny = W.some(w => TT.includes(w));
+    let tier = -1, hits = 0, firstMatchSec = -1;
+    const P = [], N = [], A = [];   // مقاطع: العبارة متصلة / كل الكلمات متقاربة / بعض الكلمات
+    if (titlesOnly) {
+      if (tPhrase) tier = 3; else if (multi && tAll && mode !== 'phrase') tier = 1; else if (tAny && (mode === 'any' || (mode === 'smart' && !multi))) tier = 0;
+      if (tier >= 0) hits = 1;
+    } else {
+      const segs = ep.segments, seen = new Set();
+      let phraseHits = 0, nearN = 0, anyHits = 0;
+      for (let k = 0; k < segs.length; k++) {
+        const seg = segs[k], T = smartMode ? seg.txtNorm : seg.txt;
+        const c = cnt(T, Q);
+        if (c) { phraseHits += c; P.push(seg); }
+        let wc = 0; for (const w of W) { const x = cnt(T, w); if (x) { wc += x; seen.add(w); } }
+        anyHits += wc;
+        if (!c && multi && wc) {
+          const nx = segs[k + 1] ? (smartMode ? segs[k + 1].txtNorm : segs[k + 1].txt) : '';
+          if (W.every(w => (T + ' ' + nx).includes(w))) { nearN++; N.push(seg); } else A.push(seg);
+        } else if (!c && wc) A.push(seg);
       }
-      if (multi) for (const w of words) if (seg.txtNorm.includes(w)) seen.add(w);
-    }
-    if (smartMode ? ep.titleNorm.includes(normQ) : ep.title.includes(query)) { hits++; tier = Math.max(tier, 3); }
-    if (!tier && multi) {
-      if (near) { tier = 2; hits = near; firstMatchSec = nearSnips[0].sec; }
-      else if (seen.size === words.length) {
-        tier = 1;
-        for (const seg of segs) { if (words.some(w => seg.txtNorm.includes(w))) { hits++; if (firstMatchSec < 0) firstMatchSec = seg.sec; if (nearSnips.length < 3) nearSnips.push({ ts: fmtSec(seg.sec), sec: seg.sec, text: seg.txt.substring(0, 200) }); } }
+      if (tPhrase) phraseHits++;
+      const allSeen = seen.size === W.length || tAll;
+      if (mode === 'phrase') { if (phraseHits) { tier = 3; hits = phraseHits; } }
+      else if (mode === 'any') { if (anyHits || tAny) { tier = phraseHits ? 3 : nearN ? 2 : allSeen ? 1 : 0; hits = anyHits + (tAny ? 1 : 0); } }
+      else if (mode === 'all') { if (allSeen && (anyHits || tAll)) { tier = phraseHits ? 3 : nearN ? 2 : 1; hits = anyHits + (tAll ? 1 : 0); } }
+      else {   // البحث الذكي
+        if (phraseHits) { tier = 3; hits = phraseHits; }
+        else if (multi && nearN) { tier = 2; hits = nearN; }
+        else if (multi && allSeen) { tier = 1; hits = anyHits; }
       }
     }
-    if (hits > 0 && tier) {
-      totalHits += hits;
-      results.push({ id: ep.id, n: ep.n, title: ep.title, date: ep.date, url: ep.url, hits, tier, match: multi ? LABEL[tier] : '',
-        snippets: tier === 3 ? phraseSnips : nearSnips, firstMatchSec: Math.max(0, firstMatchSec) });
-    }
+    if (tier < 0 || hits <= 0) continue;
+    const pick = (tier === 3 ? P.concat(N, A) : tier === 2 ? N.concat(A) : A.concat(N)).slice(0, 3);
+    if (mode === 'phrase') pick.splice(0, 3, ...P.slice(0, 3));
+    const snippets = pick.map(snip);
+    firstMatchSec = snippets.length ? snippets[0].sec : 0;
+    totalHits += hits;
+    results.push({ id: ep.id, n: ep.n, title: ep.title, date: ep.date, url: ep.url, hits, tier, match: multi ? LABEL[tier] : '', snippets, firstMatchSec: Math.max(0, firstMatchSec) });
   }
-  // البحث الذكي: الحلقات التي فيها الكلمات متتالية أولًا، ثم المتقاربة، ثم المتفرقة؛ وفي كلٍّ الأكثر ذكرًا ثم الأحدث
-  results.sort((a, b) => b.tier - a.tier || b.hits - a.hits || b.n - a.n);
+  // الترتيب: الأنسب (المتصلة أولًا ثم المتقاربة ثم المتفرقة، وفي كلٍّ الأكثر ذكرًا ثم الأحدث) أو الأحدث أو الأقدم
+  if (sort === 'new') results.sort((a, b) => b.n - a.n);
+  else if (sort === 'old') results.sort((a, b) => a.n - b.n);
+  else results.sort((a, b) => b.tier - a.tier || b.hits - a.hits || b.n - a.n);
   const endTime = performance.now();
   return { results: results.slice(0, 50), totalHits, totalEpisodes: results.length, searchTime: endTime - startTime };
 }
@@ -166,9 +178,51 @@ def build_page(out_dir, khash, theme_css):
             '          <button type="button" class="source-tab active" data-arc="b" onclick="setListArc(\'b\')">الحلقات المفرغة</button>')
     s = re.sub(r'<button type="button" class="source-tab active" data-arc="m".*?</button>\s*<button type="button" class="source-tab" data-arc="a".*?</button>\s*<button type="button" class="source-tab" data-arc="k".*?</button>', tabs, s, count=1, flags=re.S)
     s = re.sub(r'<p class="hero-subtitle">أرشيف شامل يضم جميع التفريغات النصية لحلقات مسيلمة العشاب.*?</p>\s*<p class="hero-subtitle hero-others">.*?</p>',
-               '<p class="hero-subtitle">التفريغات النصية لحلقات عزيز الكبيطي الإدريسي الحسني (<span class="hero-count" data-stat="b.count">…</span> حلقة في <span class="hero-count" data-stat="b.pages">…</span> صفحة) لرصد دعاويه ومغالطاته وتناقضاته، مع تحديد التوقيت بالدقيقة والثانية. التفريغ النصي من تاريخ <span class="hero-date" data-stat="b.first">…</span> إلى تاريخ <span class="hero-date" data-stat="b.last">…</span>.</p>\n'
-               '              <p class="hero-subtitle hero-others">وفي القاعدة أيضًا: <a href="../" style="color:inherit;text-decoration:underline">كتب الكبيطي الثمانية عشر</a> بنصها الكامل وأرقام صفحاتها.</p>', s, count=1, flags=re.S)
+               '<p class="hero-subtitle">تفريغات نصية لأهم سلاسل دروس الدجال الكبيطي وحلقاته المنشورة، وشروحه لكتبه، لرصد دعاويه ومغالطاته وتناقضاته، مع تحديد التوقيت بالدقيقة والثانية، من <span class="hero-date" data-stat="b.first">…</span> إلى <span class="hero-date" data-stat="b.last">…</span>.</p>\n'
+               '              <p class="hero-subtitle hero-others">وفي القاعدة أيضًا: <a href="../" style="color:inherit;text-decoration:underline">كتب الدجال الكبيطي</a> بنصها الكامل وأرقام صفحاتها.</p>\n'
+               '              <p class="hero-subtitle hero-others nav-note">التنقل بين الكتب والتفريغات بزرَّي «الكتب | الحلقات المفرغة» تحت مربع البحث، والبحث يكون في القسم المحدد منهما.</p>', s, count=1, flags=re.S)
     s = s.replace('رصد الأكاذيب والمغالطات', 'رصد الدعاوى والمغالطات').replace('<span class="footer-text">أرشيف الأكاذيب والمغالطات</span>', '<span class="footer-text">قاعدة بيانات الكبيطي · الحلقات المفرغة</span>')
+    # ---- البحث المتقدم: زر يفتح خيارات البحث، والبحث الذكي هو الافتراضي ----
+    s = rep(s, '''                البحث الذكي (الهمزات والتاءات)
+              </button>
+            </div>''', '''                البحث الذكي (الهمزات والتاءات)
+              </button>
+              <button type="button" id="advBtn" class="search-mode-btn" onclick="toggleAdv()" aria-expanded="false" aria-controls="advPanel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                البحث المتقدم<span class="adv-dot" id="advDot" hidden></span>
+              </button>
+            </div>
+            <div class="adv-panel" id="advPanel" hidden>
+              <div class="adv-row"><span class="adv-label">نوع البحث</span><div class="adv-seg" data-k="mode">
+                <button type="button" data-v="smart">ذكي</button><button type="button" data-v="phrase">عبارة</button><button type="button" data-v="all">كل الكلمات</button><button type="button" data-v="any">أي كلمة</button></div></div>
+              <div class="adv-row"><span class="adv-label">الترتيب</span><div class="adv-seg" data-k="sort">
+                <button type="button" data-v="rel">الأنسب</button><button type="button" data-v="new">الأحدث</button><button type="button" data-v="old">الأقدم</button></div></div>
+              <div class="adv-row"><span class="adv-label">البحث في</span><div class="adv-seg" data-k="titles">
+                <button type="button" data-v="0">النص والعناوين</button><button type="button" data-v="1">العناوين فقط</button></div></div>
+              <div class="adv-row"><span class="adv-label">السنوات</span><div class="adv-years">من <select id="advYFrom" onchange="setAdv('yFrom', this.value)"></select> إلى <select id="advYTo" onchange="setAdv('yTo', this.value)"></select></div></div>
+              <div class="adv-foot"><p class="adv-note">«ذكي» بلا إعدادات: الحلقات التي فيها كلماتك متتالية أولًا، ثم المتقاربة، ثم المتفرقة.</p><button type="button" class="adv-reset" onclick="resetAdv()">الإعدادات الافتراضية</button></div>
+            </div>''')
+    s = rep(s, "      data: { query: q, smartMode: smartModeEnabled, arc } ", "      data: { query: q, smartMode: smartModeEnabled, arc, opts: advOpts() } ")
+    s = rep(s, "function toggleSmartMode() {", r'''const ADV_DEF = { mode: 'smart', sort: 'rel', titles: '0', yFrom: '', yTo: '' };
+let ADV = (() => { try { return Object.assign({}, ADV_DEF, JSON.parse(localStorage.getItem('kb_ep_adv') || '{}')); } catch (e) { return Object.assign({}, ADV_DEF); } })();
+function advOpts() { return { mode: ADV.mode, sort: ADV.sort, titles: ADV.titles === '1', yFrom: ADV.yFrom, yTo: ADV.yTo }; }
+function renderAdv() {
+  document.querySelectorAll('.adv-seg').forEach(g => g.querySelectorAll('button').forEach(b => { b.classList.toggle('active', String(ADV[g.dataset.k]) === b.dataset.v); b.onclick = () => setAdv(g.dataset.k, b.dataset.v); }));
+  const ys = [...new Set((EPS[searchArc] || []).map(e => String(e.date).slice(-4)))].sort();
+  const opt = (lbl, v) => `<option value="">${lbl}</option>` + ys.map(y => `<option${y === v ? ' selected' : ''}>${y}</option>`).join('');
+  const f = document.getElementById('advYFrom'), t = document.getElementById('advYTo');
+  if (f) f.innerHTML = opt('الأقدم', ADV.yFrom); if (t) t.innerHTML = opt('الأحدث', ADV.yTo);
+  const changed = Object.keys(ADV_DEF).some(k => String(ADV[k]) !== String(ADV_DEF[k]));
+  const d = document.getElementById('advDot'); if (d) d.hidden = !changed;
+}
+function toggleAdv() { const p = document.getElementById('advPanel'), b = document.getElementById('advBtn'); p.hidden = !p.hidden; b.classList.toggle('active', !p.hidden); b.setAttribute('aria-expanded', String(!p.hidden)); renderAdv(); }
+function rerunSearch() { const q = document.getElementById('mainSearch').value.trim(); if (q.length >= 2 && document.getElementById('resultsSummary').classList.contains('active')) doSearch(true); }
+function setAdv(k, v) { ADV[k] = v; try { localStorage.setItem('kb_ep_adv', JSON.stringify(ADV)); } catch (e) {} renderAdv(); rerunSearch(); }
+function resetAdv() { ADV = Object.assign({}, ADV_DEF); try { localStorage.removeItem('kb_ep_adv'); } catch (e) {} renderAdv(); rerunSearch(); }
+
+function toggleSmartMode() {''')
+    # لا أعداد للحلقات في الفهرس
+    s = rep(s, "  document.getElementById('listCount').textContent = `(${filtered.length.toLocaleString('en-US')} حلقة)`;", "  document.getElementById('listCount').textContent = '';")
     s = rep(s, "const ARCS = ['m', 'a', 'k'];", "const ARCS = ['b'];")
     s = re.sub(r"const ARC_LABEL = \{[^}]*\};", "const ARC_LABEL = { b: 'الكبيطي' };", s, count=1)
     s = rep(s, "let searchArc = 'm';", "let searchArc = 'b';")
@@ -213,7 +267,7 @@ function setListSeries(k) { listSeries = k; listPage = 1; renderList(); window.s
 function renderSeriesChips() {
   const el = document.getElementById('seriesChips'); if (!el) return;
   const eps = EPS[listArc] || [], mixed = eps.filter(e => !e.series).length;
-  const chip = (k, label, n) => `<button type="button" class="series-chip${listSeries === k ? ' active' : ''}" onclick="setListSeries('${k}')">${label} <b>${n}</b></button>`;
+  const chip = (k, label) => `<button type="button" class="series-chip${listSeries === k ? ' active' : ''}" onclick="setListSeries('${k}')">${label}</button>`;
   el.innerHTML = chip('all', 'كل الحلقات', eps.length) + SERIES.map(x => chip(x.key, x.short, x.count)).join('') + chip('mixed', SERIES_MIXED, mixed);
 }""")
     s = rep(s, "    sortedListCache = { arc: listArc, len: EPS[listArc].length, items: EPS[listArc].slice().reverse() };",
@@ -225,7 +279,7 @@ function renderSeriesChips() {
     s = rep(s, "  let filtered = filter ? all.filter(ep => String(ep.n) === filter.replace(/^0+/, '') || normAr(ep.title).includes(nf)) : all;",
             "  renderSeriesChips();\n  const pool = listSeries === 'all' ? all : all.filter(ep => listSeries === 'mixed' ? !ep.series : ep.series === listSeries);\n  let filtered = filter ? pool.filter(ep => String(ep.n) === filter.replace(/^0+/, '') || normAr(ep.title).includes(nf)) : pool;")
     s = rep(s, "  document.getElementById('listContainer').innerHTML = pageItems.map(ep => `",
-            "  let lastGrp = null;\n  const grpHead = ep => { const g = ep.series || 'mixed'; if (g === lastGrp) return ''; lastGrp = g; const x = seriesInfo(ep.series); const n = x ? x.count : (EPS[listArc] || []).filter(e => !e.series).length; return `<div class=\"series-head\"><span>${x ? 'سلسلة: ' + x.title : SERIES_MIXED}</span><b>${n}</b></div>`; };\n  document.getElementById('listContainer').innerHTML = pageItems.map(ep => grpHead(ep) + `")
+            "  let lastGrp = null;\n  const grpHead = ep => { const g = ep.series || 'mixed'; if (g === lastGrp) return ''; lastGrp = g; const x = seriesInfo(ep.series); const n = x ? x.count : (EPS[listArc] || []).filter(e => !e.series).length; return `<div class=\"series-head\"><span>${x ? 'سلسلة: ' + x.title : SERIES_MIXED}</span></div>`; };\n  document.getElementById('listContainer').innerHTML = pageItems.map(ep => grpHead(ep) + `")
     s = rep(s, "        <p class=\"directory-item-meta\">📅 ${ep.date} <span class=\"seg-n\">· ${ep.segCount} مقطع</span></p>",
             "        <p class=\"directory-item-meta\">📅 ${ep.date} ${seriesTag(ep)} <span class=\"seg-n\">· ${ep.segCount} مقطع</span></p>")
     assert s.count('<h3 class="episode-title">${ep.title}</h3>') == 2
@@ -255,6 +309,22 @@ function toggleSmartMode() {""")
 .ep-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ep-tags .series-tag, .ep-tags .match-tag { margin: 0; }
 .series-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 100px; background: var(--gold-soft, rgba(201,169,97,.15)); color: var(--text-primary); border: 1px solid var(--gold, #C9A961); margin-inline-start: 6px; white-space: nowrap; }
+.adv-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e0583f; margin-inline-start: 4px; vertical-align: middle; }
+.adv-panel { margin: 14px auto 0; max-width: 640px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: 12px 14px; text-align: start; }
+.adv-panel[hidden] { display: none; }
+.adv-dot[hidden] { display: none !important; }
+.adv-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; }
+.adv-label { min-width: 76px; color: rgba(255,255,255,.8); font-size: 13px; font-weight: 600; }
+.adv-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.adv-seg button { border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 100px; cursor: pointer; }
+.adv-seg button.active { background: var(--gold, #C9A961); border-color: var(--gold, #C9A961); color: var(--forest, #172B26); }
+.adv-years { color: rgba(255,255,255,.85); font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.adv-years select { font-family: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.15); color: #fff; }
+.adv-years select option { color: #000; }
+.adv-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.12); margin-top: 6px; padding-top: 8px; }
+.adv-note { margin: 0; color: rgba(255,255,255,.7); font-size: 12px; line-height: 1.6; flex: 1; min-width: 200px; }
+.adv-reset { border: 0; background: transparent; color: var(--gold, #C9A961); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.nav-note { font-size: 13px !important; opacity: .85; }
 .match-tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 100px; background: var(--bg-subtle, #f3f2ee); color: var(--text-secondary); border: 1px solid var(--border); margin-inline-start: 6px; }
 .match-tag.t3 { background: var(--gold-soft, rgba(201,169,97,.15)); color: var(--text-primary); border-color: var(--gold, #C9A961); }
 """
@@ -268,6 +338,7 @@ function toggleSmartMode() {""")
     wk = open(os.path.join(VEN, 'search-worker.js'), encoding='utf-8').read()
     a = wk.index('function performSearch(')
     wk = wk[:a] + SMART_WORKER
+    wk = rep(wk, "performSearch(data.query, data.smartMode, data.arc || 'm')", "performSearch(data.query, data.smartMode, data.arc || 'm', data.opts)")
     open(os.path.join(out_dir, 'search-worker.js'), 'w', encoding='utf-8').write(wk)
     w = open(os.path.join(VEN, 'sw.js'), encoding='utf-8').read()
     w = re.sub(r"const STATIC_ASSETS = \[.*?\];", "const STATIC_ASSETS = ['./search-worker.js'];", w, count=1, flags=re.S)

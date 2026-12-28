@@ -89,6 +89,8 @@ function setSection(s) {
 }
 const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/></svg>';
 const boltIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+function toggleAdv() { const p = $('advPanel'), b = $('advBtn'); p.hidden = !p.hidden; b.classList.toggle('active', !p.hidden); b.setAttribute('aria-expanded', String(!p.hidden)); }
+function renderAdvDot() { const d = $('advDot'); if (d) d.hidden = mode === 'smart' && !bookFilter; }
 function renderSmartBtn() {
   const btn = $('smartToggleBtn');
   btn.className = smartModeEnabled ? 'search-mode-btn active' : 'search-mode-btn';
@@ -98,9 +100,9 @@ function toggleSmartMode() { smartModeEnabled = !smartModeEnabled; renderSmartBt
 function setMode(m) {
   mode = m;
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-  rerun();
+  renderAdvDot(); rerun();
 }
-function onBookFilter() { bookFilter = +$('bookFilter').value; rerun(); }
+function onBookFilter() { bookFilter = +$('bookFilter').value; renderAdvDot(); rerun(); }
 function rerun() { const q = $('mainSearch').value.trim(); if (q.length >= 2 && IX) doSearch(true); }
 
 // ---------- البحث ----------
@@ -212,7 +214,7 @@ async function copyHit(i, btn) {
   btn.textContent = 'تم النسخ ✓'; setTimeout(() => { btn.textContent = 'نسخ مع الإحالة'; }, 1600);
 }
 function backToResults() { if (lastResult) navigateTo('#results'); }
-function filterBook(b) { bookFilter = bookFilter === b ? 0 : b; $('bookFilter').value = String(bookFilter); doSearch(true); }
+function filterBook(b) { bookFilter = bookFilter === b ? 0 : b; $('bookFilter').value = String(bookFilter); renderAdvDot(); doSearch(true); }
 function clearBookFilter(e) { e.preventDefault(); filterBook(0); }
 function clearSearch() {
   $('mainSearch').value = ''; lastResult = null;
