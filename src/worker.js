@@ -15,7 +15,10 @@ const DATA = JSON.parse(DATA_TEXT);
 const IX = createIndex(DATA, { postings: true });
 const RAW_LEN = new TextEncoder().encode(DATA_TEXT).length;
 // الحلقات المفرغة: [n, العنوان, التاريخ, معرّف يوتيوب, المقاطع [ثانية، نص]]
-const EPS = JSON.parse(EPS_TEXT).eps.map(e => ({ ...e, N: e.s.map(x => norm(x[1])) }));
+const EPS_DATA = JSON.parse(EPS_TEXT);
+const EPS = EPS_DATA.eps.map(e => ({ ...e, N: e.s.map(x => norm(x[1])) }));
+const SERIES = new Map((EPS_DATA.series || []).map(x => [x.key, x]));
+const serOf = e => e.sr && SERIES.get(e.sr) ? { series: SERIES.get(e.sr).title, lesson: e.si } : {};
 const fmtT = sec => [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60].map(x => String(x).padStart(2, '0')).join(':');
 const ytLink = (v, sec) => `https://www.youtube.com/watch?v=${v}&t=${sec}s`;
 function searchEpisodes(q, a) {
@@ -37,7 +40,7 @@ function searchEpisodes(q, a) {
     if (!segs.length) continue;
     const best = Math.max(...segs.map(x => x.tier));
     const keep = mode === 'smart' ? segs.filter(x => x.tier === best) : segs;
-    out.push({ episode: e.n, title: e.t, date: e.d, match: ['', 'بعض الكلمات', 'كل الكلمات', 'العبارة متصلة'][best], best, count: keep.length,
+    out.push({ episode: e.n, title: e.t, date: e.d, ...serOf(e), match: ['', 'بعض الكلمات', 'كل الكلمات', 'العبارة متصلة'][best], best, count: keep.length,
       moments: keep.slice(0, 6).map(({ k }) => ({ time: fmtT(e.s[k][0]), sec: e.s[k][0], text: e.s[k][1], youtube: ytLink(e.v, e.s[k][0]) })) });
   }
   out.sort((x, y) => y.best - x.best || y.count - x.count || y.episode - x.episode);
@@ -126,7 +129,7 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { page_id: { type: 'integer' }, book: { type: 'integer' }, page: { type: 'integer', description: 'رقم الصفحة المطبوع' }, radius: { type: 'integer', description: 'صفحات السياق قبل وبعد (0-3)' } } } },
   { name: 'get_toc', description: 'فهرس كتاب: الأبواب والفصول بمستوياتها وأرقام صفحاتها.', inputSchema: { type: 'object', properties: { book: { type: 'integer' } }, required: ['book'] } },
   { name: 'search_titles', description: 'البحث في عناوين الأبواب والفصول في كل الكتب أو في كتاب واحد.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, book: { type: 'integer' } }, required: ['query'] } },
-  { name: 'list_episodes', description: 'قائمة الحلقات المفرغة للكبيطي: الرقم والعنوان والتاريخ والمدة التقريبية ورابط يوتيوب، الأحدث أولًا.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'list_episodes', description: 'قائمة الحلقات المفرغة للكبيطي: الرقم والعنوان والتاريخ والسلسلة (شرح الكتاب) ورقم الحصة فيها والمدة ورابط يوتيوب، الأحدث أولًا.', inputSchema: { type: 'object', properties: {} } },
   { name: 'search_episodes', description: 'البحث في التفريغات النصية لحلقات الكبيطي. يعيد الحلقات مع اللحظات المطابقة (التوقيت والنص ورابط يوتيوب على التوقيت).',
     inputSchema: { type: 'object', properties: {
       query: { type: 'string', description: 'الكلمة أو العبارة (التفريغ بلا تشكيل وبلا ضبط للهمزات غالبًا)' },
@@ -144,14 +147,14 @@ function callTool(name, a = {}) {
     words: DATA.books.reduce((s, b) => s + b.words, 0), toc_entries: DATA.toc.length,
     sections: { books: 'متاح', transcripts: { episodes: EPS.length, first: EPS[0]?.d, last: EPS[EPS.length - 1]?.d } },
   };
-  if (name === 'list_episodes') return EPS.slice().reverse().map(e => ({ episode: e.n, title: e.t, date: e.d, duration: fmtT(e.s.length ? e.s[e.s.length - 1][0] : 0), youtube: 'https://www.youtube.com/watch?v=' + e.v }));
+  if (name === 'list_episodes') return EPS.slice().reverse().map(e => ({ episode: e.n, title: e.t, date: e.d, ...serOf(e), duration: fmtT(e.s.length ? e.s[e.s.length - 1][0] : 0), youtube: 'https://www.youtube.com/watch?v=' + e.v }));
   if (name === 'search_episodes') return searchEpisodes(String(a.query || ''), a);
   if (name === 'get_transcript') {
     const e = EPS.find(x => x.n === +a.episode); if (!e) return { error: 'رقم الحلقة غير موجود (انظر list_episodes)' };
     let from = 0, to = 1e9;
     if (a.around_sec != null) { const w = Math.max(20, Math.min(+a.window || 120, 1800)); from = +a.around_sec - w; to = +a.around_sec + w; }
     if (a.start_sec != null) from = +a.start_sec; if (a.end_sec != null) to = +a.end_sec;
-    return { episode: e.n, title: e.t, date: e.d, youtube: 'https://www.youtube.com/watch?v=' + e.v,
+    return { episode: e.n, title: e.t, date: e.d, ...serOf(e), youtube: 'https://www.youtube.com/watch?v=' + e.v,
       segments: e.s.filter(x => x[0] >= from && x[0] <= to).map(x => ({ time: fmtT(x[0]), sec: x[0], text: x[1] })) };
   }
   if (name === 'list_books') return DATA.books.map(b => ({ book: b.id, title: b.title, publisher: b.publisher, edition: b.edition, pages: b.pages }));

@@ -1,0 +1,90 @@
+{
+ "note": "سلاسل الدروس (قوائم التشغيل). كل ما ليس فيها يظهر في «دروس ومجالس متفرقة». الترتيب هنا: الأحدث أولًا.",
+ "mixed": "دروس ومجالس متفرقة",
+ "series": [
+  {
+   "key": "shukr",
+   "title": "شرح كتاب «المنهج النبوي: طريق الشكر»",
+   "short": "طريق الشكر",
+   "vids": [
+    "fDVKosGUFXI",
+    "IsSTs8MgGpM",
+    "R_i10yugzGc",
+    "YjoQTroF6kM",
+    "qrkwvkwSet8",
+    "5fhNs6zPTfg",
+    "FuxsOURpv4k",
+    "vKRfyWXwUEw",
+    "7W9TBmeK18Y",
+    "Mzd7B9yvO_s",
+    "1UtKCKGw1mc",
+    "Nmzgy6IC2AU",
+    "WZDMs-3kkM0"
+   ]
+  },
+  {
+   "key": "mannan",
+   "title": "شرح كتاب «حكم المنان في إصلاح مملكة الإنسان»",
+   "short": "حكم المنان",
+   "vids": [
+    "lLwGsTB1R3o",
+    "qUa7EYfy_cU",
+    "XOhAW9MmOAA",
+    "YP1LnwYRyzw",
+    "TkjFlMxGnSI",
+    "SvjKHRi-U5U",
+    "XV2CH5vCklA",
+    "f506uo-mIQM",
+    "FQBhH72pJ3o",
+    "Oq3YGOdmfQY",
+    "r7SQI-SEZng",
+    "-ZYHIta2Whw",
+    "oA4IibvQ9tw",
+    "YTAJb8FFX2o",
+    "iIpqa4-jF7o",
+    "LPgUuKHrhA8",
+    "rwvQ6sK0320",
+    "PC7Wu3OafWo",
+    "MpUOdfUmufA",
+    "QNc_h4iwTWE",
+    "wHWexiitB24"
+   ]
+  },
+  {
+   "key": "farid",
+   "title": "شرح كتاب «المنهج الفريد في كشف حجب المريد»",
+   "short": "المنهج الفريد",
+   "vids": [
+    "Dr7xuKtScNI",
+    "I9ael1Qr_zo",
+    "kt7Q8x8N0Nw",
+    "NEW5T92VjHM",
+    "1zJuUuDwU9o",
+    "jcAE8L-nJn4",
+    "Es8PcgpBHCk",
+    "prE69Y-r510",
+    "0quL0T6FTGk",
+    "D_NYKLroB4M",
+    "Do_D4CGwMfY",
+    "Ig6XqSxewyI"
+   ]
+  },
+  {
+   "key": "safwa",
+   "title": "شرح كتاب «صفوة المعارف في حقيقة الأنفس والأذكار واللطائف»",
+   "short": "صفوة المعارف",
+   "vids": [
+    "VVOkCNhIGZ0",
+    "1eXn6lKvYV4",
+    "QZqQIIEyPH0",
+    "3SAG8hui5PU",
+    "FmI30Xz0Fn0",
+    "8bVnlTMpQyQ",
+    "sNeB5sTx5cI",
+    "GUjYyVkI-JA",
+    "0knXO3oCciA",
+    "ZKMFKL44blE"
+   ]
+  }
+ ]
+}
