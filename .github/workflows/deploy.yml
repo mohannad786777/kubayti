@@ -22,8 +22,10 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: بناء الموقع الثابت
-        run: python3 tools/build_static.py
+      - name: بناء الموقع الثابت (الكتب والحلقات المفرغة)
+        run: |
+          python3 tools/build_static.py
+          python3 tools/build_episodes.py
         env:
           ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
       - uses: actions/configure-pages@v5
@@ -56,6 +58,7 @@ jobs:
         if: env.HAS_CF == 'true'
         run: |
           python3 tools/build_static.py
+          python3 tools/build_episodes.py
           python3 tools/build_pages_worker.py
         env:
           ACCESS_KEY: ${{ secrets.ACCESS_KEY }}

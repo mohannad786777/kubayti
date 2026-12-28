@@ -8,11 +8,41 @@ import IMG_LOGO512 from '../public/img/logo-512.webp';
 import IMG_LOGO180 from '../public/img/logo-180.jpg';
 import IMG_HERO520 from '../public/img/hero-520.webp';
 import IMG_HERO900 from '../public/img/hero-900.webp';
-import { createIndex, search, getPage, findPage, bookToc, searchTitles } from './search.js';
+import { createIndex, search, getPage, findPage, bookToc, searchTitles, norm, tokens } from './search.js';
+import EPS_TEXT from './episodes.json.txt';
 
 const DATA = JSON.parse(DATA_TEXT);
 const IX = createIndex(DATA, { postings: true });
 const RAW_LEN = new TextEncoder().encode(DATA_TEXT).length;
+// الحلقات المفرغة: [n, العنوان, التاريخ, معرّف يوتيوب, المقاطع [ثانية، نص]]
+const EPS = JSON.parse(EPS_TEXT).eps.map(e => ({ ...e, N: e.s.map(x => norm(x[1])) }));
+const fmtT = sec => [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60].map(x => String(x).padStart(2, '0')).join(':');
+const ytLink = (v, sec) => `https://www.youtube.com/watch?v=${v}&t=${sec}s`;
+function searchEpisodes(q, a) {
+  const ts = [...new Set(tokens(q))]; if (!ts.length) return { query: q, total_episodes: 0, hits: [] };
+  const phrase = norm(q).replace(/\s+/g, ' ').trim(), mode = a.mode || 'smart', lim = Math.max(1, Math.min(+a.limit || 20, 100));
+  const out = [];
+  for (const e of EPS) {
+    if (a.episode && e.n !== +a.episode) continue;
+    const segs = [];
+    e.N.forEach((n, k) => {   // النافذة: المقطع مع التالي (العبارة قد تنقسم بين مقطعين)
+      const w = n + ' ' + (e.N[k + 1] || '');
+      const nx = e.N[k + 1] || '';
+      const ph = w.includes(phrase) && !nx.includes(phrase), all = !ph && ts.every(t => w.includes(t)) && !ts.every(t => nx.includes(t)), any = ts.some(t => n.includes(t));
+      const tier = ph ? 3 : all ? 2 : any ? 1 : 0;
+      if (!tier || (mode === 'phrase' && tier < 3) || (mode === 'all' && tier < 2)) return;
+      if (tier === 1 && !n.includes(ts[0]) && mode !== 'any' && ts.length > 1) return;
+      segs.push({ k, tier });
+    });
+    if (!segs.length) continue;
+    const best = Math.max(...segs.map(x => x.tier));
+    const keep = mode === 'smart' ? segs.filter(x => x.tier === best) : segs;
+    out.push({ episode: e.n, title: e.t, date: e.d, match: ['', 'بعض الكلمات', 'كل الكلمات', 'العبارة متصلة'][best], best, count: keep.length,
+      moments: keep.slice(0, 6).map(({ k }) => ({ time: fmtT(e.s[k][0]), sec: e.s[k][0], text: e.s[k][1], youtube: ytLink(e.v, e.s[k][0]) })) });
+  }
+  out.sort((x, y) => y.best - x.best || y.count - x.count || y.episode - x.episode);
+  return { query: q, mode, total_episodes: out.length, hits: out.slice(+a.offset || 0, (+a.offset || 0) + lim).map(({ best, ...r }) => r) };
+}
 const IMAGES = {
   '/img/logo-96.webp': [IMG_LOGO96, 'image/webp'], '/img/logo-192.webp': [IMG_LOGO192, 'image/webp'], '/img/logo-512.webp': [IMG_LOGO512, 'image/webp'],
   '/img/logo-180.jpg': [IMG_LOGO180, 'image/jpeg'], '/img/hero-520.webp': [IMG_HERO520, 'image/webp'], '/img/hero-900.webp': [IMG_HERO900, 'image/webp'],
@@ -75,7 +105,9 @@ export default {
 const INSTRUCTIONS = `قاعدة بيانات الكبيطي: النص الكامل لكتب عزيز الكبيطي الإدريسي الحسني (${DATA.books.length} كتابًا، ${DATA.pages.length} صفحة) مع أرقام الصفحات المطبوعة والأبواب والحواشي. ` +
   `ابدأ بـ search_books (mode: smart الافتراضي يقدّم الصفحات التي فيها الكلمات متتالية ثم المتقاربة ثم المتفرقة، phrase للعبارة كما هي فقط، all لكل الكلمات في الصفحة، any لأي كلمة، root لكل الصيغ من الجذر مثل كشف ← المكاشفة، الكشوفات). ` +
   `ثم اقرأ الصفحة كاملة بـ get_page قبل نسبة أي كلام إلى الكبيطي، وأحِل دائمًا إلى: اسم الكتاب، ص (الرقم المطبوع). ` +
-  `get_toc يعطي فهرس كتاب، وsearch_titles يبحث في عناوين الأبواب والفصول، وlist_books يعرض الكتب. لا تنسب إليه ما لم يرد في النتائج بنصه. يُكتب اسمه «الكبيطي» بالكاف.`;
+  `get_toc يعطي فهرس كتاب، وsearch_titles يبحث في عناوين الأبواب والفصول، وlist_books يعرض الكتب. ` +
+  `وفي القاعدة أيضًا الحلقات المفرغة (${EPS.length} حلقة بالتوقيت): search_episodes للبحث فيها، ثم get_transcript لقراءة السياق حول التوقيت قبل النسبة، وlist_episodes لقائمتها؛ أحِل إلى عنوان الحلقة وتاريخها والتوقيت مع رابط يوتيوب. ` +
+  `التفريغ آلي فقد يقع فيه خطأ في بعض الكلمات. لا تنسب إليه ما لم يرد في النتائج بنصه. يُكتب اسمه «الكبيطي» بالكاف.`;
 const TOOLS = [
   { name: 'archive_stats', description: 'إحصاءات قاعدة بيانات الكبيطي: عدد الكتب والصفحات والكلمات والعناوين، ونسخة البيانات، والأقسام (الكتب، والحلقات المفرغة قريبًا).', inputSchema: { type: 'object', properties: {} } },
   { name: 'list_books', description: 'قائمة كتب الكبيطي: رقم الكتاب وعنوانه وناشره وطبعته وعدد صفحاته.', inputSchema: { type: 'object', properties: {} } },
@@ -94,14 +126,34 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { page_id: { type: 'integer' }, book: { type: 'integer' }, page: { type: 'integer', description: 'رقم الصفحة المطبوع' }, radius: { type: 'integer', description: 'صفحات السياق قبل وبعد (0-3)' } } } },
   { name: 'get_toc', description: 'فهرس كتاب: الأبواب والفصول بمستوياتها وأرقام صفحاتها.', inputSchema: { type: 'object', properties: { book: { type: 'integer' } }, required: ['book'] } },
   { name: 'search_titles', description: 'البحث في عناوين الأبواب والفصول في كل الكتب أو في كتاب واحد.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, book: { type: 'integer' } }, required: ['query'] } },
+  { name: 'list_episodes', description: 'قائمة الحلقات المفرغة للكبيطي: الرقم والعنوان والتاريخ والمدة التقريبية ورابط يوتيوب، الأحدث أولًا.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'search_episodes', description: 'البحث في التفريغات النصية لحلقات الكبيطي. يعيد الحلقات مع اللحظات المطابقة (التوقيت والنص ورابط يوتيوب على التوقيت).',
+    inputSchema: { type: 'object', properties: {
+      query: { type: 'string', description: 'الكلمة أو العبارة (التفريغ بلا تشكيل وبلا ضبط للهمزات غالبًا)' },
+      mode: { type: 'string', enum: ['smart', 'phrase', 'all', 'any'], description: 'smart (الافتراضي): العبارة متصلة أولًا ثم كل الكلمات ثم بعضها | phrase | all | any' },
+      episode: { type: 'integer', description: 'رقم الحلقة لحصر البحث فيها' },
+      limit: { type: 'integer' }, offset: { type: 'integer' },
+    }, required: ['query'] } },
+  { name: 'get_transcript', description: 'قراءة تفريغ حلقة بالتوقيت: كاملة، أو حول ثانية معينة (around_sec مع window بالثواني، الافتراضي 120)، أو من start_sec إلى end_sec.',
+    inputSchema: { type: 'object', properties: { episode: { type: 'integer' }, around_sec: { type: 'integer' }, window: { type: 'integer' }, start_sec: { type: 'integer' }, end_sec: { type: 'integer' } }, required: ['episode'] } },
 ];
 
 function callTool(name, a = {}) {
   if (name === 'archive_stats') return {
     name: DATA.name, author: DATA.author, data_version: DATA.version, books: DATA.books.length, pages: DATA.pages.length,
     words: DATA.books.reduce((s, b) => s + b.words, 0), toc_entries: DATA.toc.length,
-    sections: { books: 'متاح', transcripts: 'قسم الحلقات المفرغة: قريبًا' },
+    sections: { books: 'متاح', transcripts: { episodes: EPS.length, first: EPS[0]?.d, last: EPS[EPS.length - 1]?.d } },
   };
+  if (name === 'list_episodes') return EPS.slice().reverse().map(e => ({ episode: e.n, title: e.t, date: e.d, duration: fmtT(e.s.length ? e.s[e.s.length - 1][0] : 0), youtube: 'https://www.youtube.com/watch?v=' + e.v }));
+  if (name === 'search_episodes') return searchEpisodes(String(a.query || ''), a);
+  if (name === 'get_transcript') {
+    const e = EPS.find(x => x.n === +a.episode); if (!e) return { error: 'رقم الحلقة غير موجود (انظر list_episodes)' };
+    let from = 0, to = 1e9;
+    if (a.around_sec != null) { const w = Math.max(20, Math.min(+a.window || 120, 1800)); from = +a.around_sec - w; to = +a.around_sec + w; }
+    if (a.start_sec != null) from = +a.start_sec; if (a.end_sec != null) to = +a.end_sec;
+    return { episode: e.n, title: e.t, date: e.d, youtube: 'https://www.youtube.com/watch?v=' + e.v,
+      segments: e.s.filter(x => x[0] >= from && x[0] <= to).map(x => ({ time: fmtT(x[0]), sec: x[0], text: x[1] })) };
+  }
   if (name === 'list_books') return DATA.books.map(b => ({ book: b.id, title: b.title, publisher: b.publisher, edition: b.edition, pages: b.pages }));
   if (name === 'search_books') {
     const lim = Math.max(1, Math.min(+a.limit || 20, 100));

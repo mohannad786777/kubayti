@@ -1,0 +1,4543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أرشيف الأكاذيب والمغالطات</title>
+<link rel="icon" type="image/jpeg" href="musaylima.jpeg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#172B26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مسيلمة">
+<link rel="apple-touch-icon" href="musaylima.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==================== DESIGN TOKENS ==================== */
+:root {
+  --forest: #172B26;
+  --forest-light: #1E3A33;
+  --gold: #C6A45D;
+  --gold-light: #D4B77A;
+  --gold-soft: rgba(198, 164, 93, 0.12);
+  --bg-main: #F8F7F3;
+  --bg-white: #FFFFFF;
+  --bg-subtle: #F3F2EE;
+  --text-primary: #1F2925;
+  --text-secondary: #68766E;
+  --text-muted: #8A9690;
+  --border: #E8E8E2;
+  --border-light: #F0F0EA;
+  --shadow-sm: 0 1px 3px rgba(23, 43, 38, 0.06);
+  --shadow-md: 0 4px 12px rgba(23, 43, 38, 0.08);
+  --shadow-lg: 0 8px 24px rgba(23, 43, 38, 0.12);
+  --font-heading: 'Cairo', sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --transition: 150ms ease;
+}
+
+/* ==================== PASSWORD SCREEN ==================== */
+.password-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--forest) 0%, var(--forest-light) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+}
+.password-screen.hidden { display: none; }
+.password-container {
+  background: var(--bg-white);
+  padding: 48px 40px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+}
+.password-logo {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 24px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.password-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.password-title {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--forest);
+  margin: 0 0 8px;
+}
+.password-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0 0 32px;
+}
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.password-input {
+  padding: 14px 18px;
+  font-size: 16px;
+  font-family: var(--font-body);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  text-align: center;
+  transition: var(--transition);
+}
+.password-input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+.password-btn {
+  padding: 14px 24px;
+  font-size: 16px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  background: var(--forest);
+  color: var(--gold);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.password-btn:hover {
+  background: var(--forest-light);
+}
+.password-error {
+  color: #c0392b;
+  font-size: 14px;
+  margin: 16px 0 0;
+  min-height: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-main);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+  line-height: 1.8;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-wrapper { min-height: 100vh; display: flex; flex-direction: column; }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.main-content { flex: 1; padding-bottom: 60px; }
+
+/* ==================== HEADER ==================== */
+.site-header {
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  isolation: isolate;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  gap: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.brand-text { display: flex; flex-direction: column; }
+.brand-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+.brand-subtitle { font-size: 12px; color: var(--text-secondary); line-height: 1.2; }
+.header-nav { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+.nav-link:hover { color: var(--text-primary); background: var(--bg-subtle); }
+.nav-link.active { color: var(--forest); background: var(--gold-soft); }
+.nav-link svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--gold); }
+.nav-link.active svg { color: var(--forest); }
+.nav-link[hidden] { display: none; }
+@media (min-width: 769px) {
+  .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .header-inner > .brand { justify-self: start; }
+  .header-inner > .header-actions { justify-self: end; }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .header-nav { gap: 6px; }
+  .nav-link { padding: 8px 10px; }
+  .header-search-btn span { display: none; }
+  /* Name der Seite in einer Zeile statt aus der Leiste zu laufen */
+  .header-inner { grid-template-columns: auto 1fr auto; gap: 10px; }
+  .brand { gap: 8px; }
+  .brand-icon { flex-shrink: 0; }
+  .brand-title, .nav-link { white-space: nowrap; }
+  .brand-subtitle { display: none; }
+}
+@media (min-width: 769px) and (max-width: 940px) {
+  .header-nav { gap: 2px; }
+  .nav-link { padding: 8px; gap: 5px; font-size: 13px; }
+  .brand-title { font-size: 14px; }
+  .nav-link:not(#navBack) svg { display: none; }
+}
+
+/* Überschrift über den Suchergebnissen */
+.results-heading {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.results-heading.active { display: flex; }
+.results-heading svg { width: 22px; height: 22px; color: var(--gold); flex-shrink: 0; }
+.results-heading .rq { color: var(--forest); }
+
+/* Header Actions */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Font Size Controls */
+.font-size-controls {
+  display: flex;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+.fs-btn, .fs-pct {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+.fs-btn {
+  min-width: 30px;
+  padding: 0 4px;
+  background: var(--bg-white);
+  color: var(--text-primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1;
+  gap: 1px;
+}
+.fs-btn span { font-family: system-ui, sans-serif; font-weight: 600; }
+.fs-dec { font-size: 12px; }
+.fs-dec span { font-size: 12px; }
+.fs-inc { font-size: 17px; }
+.fs-inc span { font-size: 13px; }
+.fs-btn { border: 1px solid transparent; outline: none; }
+.fs-btn:hover:not(:disabled),
+.fs-btn:active:not(:disabled),
+.fs-btn.pressed,
+.fs-btn:focus-visible {
+  background: #F6E7BF;
+  border-color: var(--gold);
+  color: var(--forest);
+}
+.fs-btn:disabled {
+  background: #FBF6E9;
+  color: #C9BFA8;
+  cursor: default;
+}
+.fs-pct {
+  min-width: 46px;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--gold);
+  font: 700 12px system-ui, sans-serif;
+}
+.fs-pct:hover { color: var(--forest); }
+.font-size-controls.fs-mobile { display: none; }
+
+/* Font scale (A− / A+) — wirkt nur auf Lesetext */
+:root { --fs: 1; --fs-title: min(var(--fs), 1.2); } /* Folgentitel wachsen nur zwei Stufen mit */
+
+.header-search-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.header-search-btn:hover { border-color: var(--gold); background: var(--bg-white); }
+.header-search-btn svg { width: 16px; height: 16px; }
+
+/* ==================== HERO ==================== */
+.hero {
+  background: var(--forest);
+  padding: 60px 0;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23C6A45D' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+.hero-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(198, 164, 93, 0.15);
+  color: var(--gold);
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+.hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 16px;
+  line-height: 1.3;
+}
+.hero-subtitle {
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0 0 20px;
+  line-height: 1.7;
+}
+.hero-count { color: var(--gold); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+
+/* ==================== SEARCH ==================== */
+.search-container {
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  box-shadow: var(--shadow-lg);
+  max-width: 640px;
+  margin: 0 auto;
+}
+.search-form { display: flex; gap: 8px; }
+.search-input-wrapper { flex: 1; position: relative; }
+.search-input {
+  width: 100%;
+  padding: 16px 20px;
+  padding-right: 48px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  outline: none;
+  transition: var(--transition);
+}
+.search-input::placeholder { color: var(--text-muted); }
+.search-input:focus { background: var(--bg-white); border-color: var(--gold); }
+.search-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.search-icon svg { width: 20px; height: 20px; }
+.search-btn {
+  padding: 16px 28px;
+  background: var(--gold);
+  color: var(--forest);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.search-btn:hover { background: var(--gold-light); }
+.search-options { margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.search-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 100px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.search-mode-btn:hover { background: rgba(255, 255, 255, 0.15); }
+.search-mode-btn.active { background: var(--gold); border-color: var(--gold); color: var(--forest); }
+.search-mode-btn svg { width: 14px; height: 14px; }
+
+/* ==================== RESULTS ==================== */
+.results-summary {
+  display: none;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 24px;
+  margin-bottom: 24px;
+}
+.results-summary.active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.results-info { display: flex; align-items: center; gap: 20px; }
+.results-stat { display: flex; align-items: center; gap: 8px; }
+.results-stat-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--gold-soft);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+}
+.results-stat-icon svg { width: 16px; height: 16px; }
+.results-stat-text { display: flex; flex-direction: column; }
+.results-stat-value { font-family: var(--font-heading); font-weight: 700; font-size: 18px; color: var(--text-primary); line-height: 1; }
+.results-stat-label { font-size: 12px; color: var(--text-secondary); }
+.results-clear {
+  padding: 8px 16px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.results-clear:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+
+/* Search History */
+.search-history {
+  display: none;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.search-history.active { display: block; }
+.search-history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.search-history-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+.search-history-clear { background: none; border: none; color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.search-history-clear:hover { color: #DC2626; }
+.search-history-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-history-item {
+  padding: 6px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.search-history-item:hover { background: var(--gold-soft); border-color: var(--gold); color: var(--text-primary); }
+
+/* Episode Cards */
+.episodes-grid { display: flex; flex-direction: column; gap: 16px; }
+.episode-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  transition: var(--transition);
+}
+.episode-card:hover { border-color: var(--gold); box-shadow: var(--shadow-md); }
+.episode-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.episode-info { flex: 1; min-width: 0; }
+.episode-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.episode-number {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: var(--forest);
+  color: var(--gold);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 12px;
+}
+.episode-date { font-size: 13px; color: var(--text-muted); }
+.episode-title { font-family: var(--font-heading); font-weight: 700; font-size: calc(16px * var(--fs-title)); color: var(--text-primary); line-height: 1.5; margin: 0; }
+.episode-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.episode-match-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--gold-soft);
+  border-radius: var(--radius-sm);
+  color: var(--forest);
+  font-weight: 600;
+  font-size: 13px;
+}
+.episode-match-count svg { width: 14px; height: 14px; color: var(--gold); }
+.btn-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--forest);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-view:hover { background: var(--forest-light); }
+.btn-view svg { width: 14px; height: 14px; }
+
+/* Snippets */
+.episode-snippets { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-light); }
+.snippet { display: flex; gap: 12px; padding: 12px 0; }
+.snippet:not(:last-child) { border-bottom: 1px solid var(--border-light); }
+.snippet-timestamp { flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+
+/* ==================== EXTERNAL PLAYER ==================== */
+.ext-player-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+.ext-player-btn svg { width: 16px; height: 16px; }
+.ext-player-btn:hover { color: var(--forest); border-color: var(--gold); background: var(--gold-soft); }
+.ext-player-btn.small { width: 22px; height: 22px; border: none; opacity: 0.6; }
+.ext-player-btn.small svg { width: 14px; height: 14px; }
+.transcript-item:hover .ext-player-btn.small, .ext-player-btn.small:hover { opacity: 1; }
+
+.ext-modal-backdrop {
+  position: fixed; inset: 0; z-index: 100000;
+  background: rgba(10, 25, 20, 0.55);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 16px;
+}
+@media (min-width: 600px) { .ext-modal-backdrop { align-items: center; } }
+.ext-modal {
+  width: 100%; max-width: 420px;
+  background: var(--bg-white);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-lg);
+  padding: 20px;
+  direction: rtl;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.ext-modal h3 { margin: 0 0 6px; font-family: var(--font-heading); font-size: 18px; color: var(--text-primary); }
+.ext-modal .ext-desc { margin: 0 0 16px; font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+.ext-modal .ext-time { color: var(--gold); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+.ext-option {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; margin-bottom: 8px; padding: 12px 14px;
+  background: var(--bg-subtle); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer;
+  font-family: inherit; text-align: right; color: var(--text-primary);
+  transition: var(--transition);
+}
+.ext-option:hover { border-color: var(--gold); background: var(--gold-soft); }
+.ext-option svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--forest); }
+.ext-option strong { display: block; font-size: 14px; }
+.ext-option small { display: block; font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.ext-remember { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 13px; color: var(--text-primary); cursor: pointer; }
+.ext-remember input { width: 18px; height: 18px; accent-color: var(--forest); }
+.ext-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--text-muted); }
+.ext-cancel { display: block; width: 100%; margin-top: 12px; padding: 10px; background: none; border: none; color: var(--text-secondary); font-family: inherit; font-size: 14px; cursor: pointer; }
+
+.ext-toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+  z-index: 100001; display: flex; align-items: center; gap: 12px;
+  background: var(--forest); color: #fff; padding: 10px 16px;
+  border-radius: 100px; font-size: 13px; box-shadow: var(--shadow-lg);
+  direction: rtl; max-width: calc(100vw - 32px);
+}
+.ext-toast button { background: none; border: none; color: var(--gold); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
+.timestamp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  direction: ltr;
+}
+.timestamp-btn:hover { background: var(--forest); border-color: var(--forest); color: #fff; }
+.timestamp-btn svg { width: 12px; height: 12px; color: var(--gold); }
+.timestamp-btn:hover svg { color: var(--gold); }
+.snippet-text { flex: 1; font-size: calc(14px * var(--fs)); line-height: 1.8; color: var(--text-primary); }
+mark { background: var(--gold); color: var(--forest); padding: 1px 4px; border-radius: 3px; font-weight: 500; }
+
+/* ==================== DIRECTORY ==================== */
+.directory-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+.directory-title { font-family: var(--font-heading); font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 0; }
+.directory-count { font-size: 14px; color: var(--text-secondary); font-weight: 400; }
+.directory-search { display: flex; gap: 8px; flex: 1; max-width: 400px; }
+.directory-search input {
+  flex: 1;
+  padding: 10px 16px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: var(--transition);
+}
+.directory-search input:focus { border-color: var(--gold); }
+.directory-list { display: flex; flex-direction: column; gap: 8px; }
+.directory-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+.directory-item:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
+.directory-item-info { flex: 1; min-width: 0; }
+.directory-item-title { font-weight: 600; font-size: 15px; color: var(--text-primary); margin: 0 0 4px; line-height: 1.4; }
+.directory-item-meta { font-size: 13px; color: var(--text-muted); }
+.directory-item-btn {
+  padding: 8px 16px;
+  background: var(--forest);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.directory-item-btn:hover { background: var(--forest-light); }
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 16px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.pagination-btn {
+  padding: 10px 20px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.pagination-btn:hover:not(:disabled) { background: var(--gold); border-color: var(--gold); color: var(--forest); }
+.pagination-btn:disabled { background: var(--bg-subtle); color: var(--text-muted); cursor: not-allowed; }
+.pagination-info { padding: 0 20px; font-size: 14px; color: var(--text-secondary); }
+
+/* ==================== EPISODE DETAIL - SPLIT VIEW ==================== */
+.detail-nav {
+  position: sticky;
+  top: 0;
+  z-index: 9998;
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  isolation: isolate;
+}
+.detail-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.detail-nav-buttons { display: flex; gap: 8px; }
+
+/* Episode Navigation Inline (in top nav) */
+.episode-nav-inline {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+}
+.episode-nav-inline.visible {
+  display: flex;
+}
+.ep-nav-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.ep-nav-btn:hover:not(:disabled) {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--forest);
+}
+.ep-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ep-nav-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.ep-nav-info {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 50px;
+  text-align: center;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-back:hover { background: var(--gold-soft); border-color: var(--gold); }
+.btn-back svg { width: 16px; height: 16px; }
+.btn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: var(--forest);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-home:hover { background: var(--forest-light); }
+.btn-home svg { width: 16px; height: 16px; }
+.btn-copy-episode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-inline: auto;
+  min-width: 0;
+  padding: 9px 14px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  color: var(--forest);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-copy-episode:hover { background: var(--gold); color: #fff; }
+.btn-copy-episode svg { width: 16px; height: 16px; flex-shrink: 0; }
+.btn-copy-episode.copied { background: var(--forest); border-color: var(--forest); color: #fff; }
+.btn-copy-episode .lbl-short, .btn-copy-episode .lbl-done { display: none; }
+.btn-copy-episode.copied .lbl-full, .btn-copy-episode.copied .lbl-short { display: none !important; }
+.btn-copy-episode.copied .lbl-done { display: inline; }
+@media (max-width: 370px) {
+  .btn-copy-episode .lbl-full { display: none; }
+  .btn-copy-episode .lbl-short { display: inline; white-space: nowrap; }
+}
+
+/* Split View Container - Video LEFT, Transcript RIGHT */
+.split-view {
+  display: grid;
+  grid-template-columns: 1fr 400px; /* Video fills space, transcript fixed width */
+  gap: 0;
+  align-items: start;
+  direction: ltr; /* Override RTL for this layout */
+  position: relative;
+  z-index: 1; /* Ensure entire split view stays below header */
+}
+
+/* Video Column (LEFT side) */
+.video-column {
+  position: sticky;
+  top: 80px;
+  direction: rtl; /* Restore RTL for content */
+  z-index: 1; /* Ensure video stays below header */
+}
+.video-wrapper {
+  background: #0a0a0a;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+.main-player {
+  width: 100%;
+  height: calc(100vh - 160px);
+  min-height: 400px;
+  max-height: 700px;
+  background: #000;
+  position: relative;
+  z-index: 1;
+}
+.main-player iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  position: relative;
+  z-index: 1;
+}
+.video-info {
+  padding: 16px 24px;
+  background: var(--forest);
+  border: none;
+}
+.video-meta { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  margin-bottom: 6px; 
+  flex-wrap: wrap; 
+}
+.video-meta .meta-badge {
+  background: rgba(198, 164, 93, 0.2);
+  color: var(--gold);
+  border: none;
+}
+.video-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Transcript Column (RIGHT side) - Clean minimal design */
+.transcript-column {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 80px);
+  max-height: none;
+  background: var(--bg-white);
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  overflow: hidden;
+  direction: rtl; /* Restore RTL for content */
+}
+
+/* Transcript Header - Minimal */
+.transcript-header {
+  padding: 16px 20px;
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.transcript-header-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transcript-header-title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--gold);
+}
+.transcript-segment-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Transcript Toolbar - Compact Single Row */
+.transcript-toolbar {
+  padding: 10px 16px;
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transcript-search-wrapper {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.transcript-search-wrapper svg {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.transcript-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  padding-right: 34px;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  transition: var(--transition);
+}
+.transcript-search-input:focus { border-color: var(--gold); background: var(--bg-white); }
+.transcript-search-input::placeholder { color: var(--text-muted); }
+.transcript-nav-btns {
+  display: flex;
+  gap: 2px;
+}
+.transcript-nav-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.transcript-nav-btn:hover:not(:disabled) { background: var(--bg-subtle); color: var(--forest); }
+.transcript-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.transcript-nav-btn svg { width: 14px; height: 14px; }
+
+.transcript-actions { 
+  display: flex; 
+  gap: 2px;
+  margin-right: 4px;
+}
+.transcript-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.transcript-action-btn:hover { background: var(--bg-subtle); color: var(--forest); }
+.transcript-action-btn.active { background: var(--forest); color: #fff; }
+.transcript-action-btn svg { width: 14px; height: 14px; }
+.transcript-action-btn[title]::after { display: none; }
+
+/* Transcript Content */
+.transcript-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  padding: 8px 0;
+}
+.transcript-list {
+  padding: 0;
+}
+
+/* Transcript Item - Minimal Line Design */
+.transcript-item {
+  position: relative;
+  padding: 14px 20px;
+  padding-right: 24px;
+  margin: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+}
+.transcript-item:last-child {
+  border-bottom: none;
+}
+.transcript-item:hover {
+  background: var(--bg-subtle);
+}
+.transcript-item.active {
+  background: #F8F2E4;
+  border-right: 3px solid var(--gold);
+}
+.transcript-item.search-match {
+  background: transparent;
+}
+.transcript-item.search-match.active {
+  background: #F8F2E4;
+}
+.transcript-item-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.transcript-item-header > :first-child { justify-self: start; }
+.transcript-item-header > .segment-copy-btn { justify-self: center; }
+.transcript-item-header > :last-child { justify-self: end; }
+.seg-time-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.seg-play-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold);
+  transition: var(--transition);
+}
+.seg-play-icon svg { width: 10px; height: 10px; margin-left: 1px; }
+.seg-time-btn:hover .seg-play-icon,
+.transcript-item.active .seg-play-icon { background: var(--forest); color: #fff; }
+.seg-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  background: #EEF4F1;
+  border: 1px solid #CFE0D8;
+  border-radius: 100px;
+  color: var(--forest);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: var(--transition);
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+.seg-ext-btn svg { width: 14px; height: 14px; color: #2E7D5B; }
+.seg-ext-btn:hover { background: var(--forest); border-color: var(--forest); color: #fff; }
+.seg-ext-btn:hover svg { color: var(--gold); }
+.transcript-timestamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--gold);
+  border-radius: 0;
+  font-size: 12px;
+  font-weight: 700;
+  direction: ltr;
+}
+.transcript-timestamp svg { width: 0; height: 0; display: none; }
+.transcript-item.active .transcript-timestamp {
+  color: var(--forest);
+}
+.segment-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #9A9A9A);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity .15s, color .15s, background .15s;
+}
+.segment-copy-btn svg { width: 14px; height: 14px; }
+.transcript-item:hover .segment-copy-btn,
+.segment-copy-btn:focus-visible { opacity: 1; }
+.segment-copy-btn:hover { color: var(--forest); background: var(--bg-subtle); opacity: 1; }
+.segment-copy-btn.copied { color: var(--forest); opacity: 1; }
+.transcript-item-text {
+  font-size: calc(15px * var(--fs));
+  line-height: 2;
+  color: var(--text-primary);
+}
+.transcript-item-text mark {
+  background: linear-gradient(120deg, rgba(198, 164, 93, 0.3) 0%, rgba(198, 164, 93, 0.5) 100%);
+  color: inherit;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+/* Jump to Current Button - Integrated in Panel */
+.transcript-jump-container {
+  padding: 12px 16px;
+  background: var(--bg-white);
+  border-top: 1px solid var(--border);
+  display: none;
+}
+
+/* Episode Navigation - Next/Prev with same search */
+.episode-nav-container {
+  display: none;
+  padding: 10px 16px;
+  background: var(--forest);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.episode-nav-container.visible {
+  display: flex;
+}
+.episode-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.episode-nav-btn:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--forest);
+  border-color: var(--gold);
+}
+.episode-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.episode-nav-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.episode-nav-info {
+  font-size: 11px;
+  color: var(--gold);
+  text-align: center;
+}
+.transcript-jump-container.visible {
+  display: block;
+}
+.jump-to-current-inline {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--forest);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.jump-to-current-inline:hover { 
+  background: var(--forest-light); 
+}
+.jump-to-current-inline svg { 
+  width: 14px; 
+  height: 14px; 
+}
+
+/* Old floating button - hidden */
+.jump-to-current {
+  display: none !important;
+}
+
+/* ==================== CTA BANNER ==================== */
+.cta-banner {
+  background: var(--forest);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
+  margin-top: 40px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.cta-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23C6A45D' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.cta-banner:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.cta-content { position: relative; z-index: 1; }
+.cta-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  color: var(--forest);
+}
+.cta-icon svg { width: 24px; height: 24px; }
+.cta-title { font-family: var(--font-heading); font-size: 20px; font-weight: 700; color: #fff; margin: 0 0 8px; }
+.cta-subtitle { font-size: 14px; color: rgba(255, 255, 255, 0.7); margin: 0; }
+
+/* ==================== LOADING & FOOTER ==================== */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { margin-top: 20px; font-family: var(--font-heading); font-size: 16px; color: var(--text-secondary); }
+
+.site-footer {
+  background: var(--bg-white);
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+  margin-top: auto;
+}
+.footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+.footer-text { font-size: 13px; color: var(--text-muted); }
+.footer-link { color: var(--gold); text-decoration: none; }
+.footer-link:hover { text-decoration: underline; }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1024px) {
+  .hero { padding: 48px 0; }
+  .header-search-btn span { display: none; }
+  
+  /* ===== MOBILE FULLVIEW - KOMPLETTE VIEWPORT NUTZUNG ===== */
+  /* NUR wenn fullView sichtbar ist (display: block im inline style) */
+  
+  /* Verstecke site-header wenn fullView aktiv */
+  body:has(#fullView[style*="block"]) .site-header {
+    display: none !important;
+  }
+  
+  /* Main content braucht kein padding wenn fullView aktiv */
+  body:has(#fullView[style*="block"]) .main-content {
+    padding-bottom: 0 !important;
+  }
+  
+  /* FullView füllt gesamten Viewport - NUR wenn sichtbar */
+  #fullView[style*="block"] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    z-index: 10000 !important;
+    background: var(--bg-main);
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  /* Navigation - minimal */
+  #fullView[style*="block"] .detail-nav {
+    position: relative !important;
+    top: auto !important;
+    flex-shrink: 0;
+    padding: 6px 0;
+    background: var(--bg-white);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  /* Container ohne Padding */
+  #fullView[style*="block"] .container {
+    padding: 0 8px;
+    max-width: none;
+  }
+  
+  /* Section nimmt restlichen Platz */
+  #fullView[style*="block"] > section.container {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex !important;
+    flex-direction: column;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  
+  #fullView[style*="block"] #fullContent {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex !important;
+    flex-direction: column;
+  }
+  
+  /* Split-View als Flex-Column */
+  #fullView[style*="block"] .split-view { 
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    direction: rtl;
+  }
+  
+  /* Video-Bereich - fixe Höhe, kein Abstand */
+  #fullView[style*="block"] .video-column { 
+    flex-shrink: 0;
+    width: 100% !important;
+    direction: rtl;
+    position: relative !important;
+    top: auto !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  
+  #fullView[style*="block"] .video-wrapper {
+    background: #000;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  
+  /* YouTube Player - 16:9 Aspect Ratio */
+  #fullView[style*="block"] .main-player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 180px !important; /* Mindesthöhe als Fallback */
+    max-height: 50vh !important; /* Maximal 50% der Viewport-Höhe */
+    display: block !important;
+    background: #000;
+    height: auto !important;
+    overflow: hidden;
+  }
+  
+  #fullView[style*="block"] .main-player iframe,
+  #fullView[style*="block"] .main-player > div {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+  }
+  
+  /* Video Info - kompakt */
+  #fullView[style*="block"] .video-info {
+    padding: 6px 10px;
+    background: var(--forest);
+  }
+  
+  #fullView[style*="block"] .video-meta {
+    margin-bottom: 2px;
+  }
+  
+  #fullView[style*="block"] .video-meta .meta-badge {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+  
+  #fullView[style*="block"] .video-title {
+    font-size: 11px;
+    line-height: 1.3;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  /* Transkript - nimmt ALLEN restlichen Platz */
+  #fullView[style*="block"] .transcript-column { 
+    flex: 1 1 0;
+    min-height: 0 !important;
+    width: 100%;
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden;
+    border: none;
+    border-radius: 0;
+    max-height: none !important;
+    height: auto !important;
+  }
+  
+  #fullView[style*="block"] .transcript-header { display: none !important; }
+  #fullView[style*="block"] .transcript-toolbar { display: none !important; }
+  
+  #fullView[style*="block"] .transcript-scroll { 
+    flex: 1 1 0;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  #fullView[style*="block"] .transcript-list {
+    padding: 0;
+    margin: 0;
+  }
+  
+  #fullView[style*="block"] .transcript-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    margin: 0;
+  }
+  
+  #fullView[style*="block"] .transcript-item-header {
+    margin-bottom: 3px;
+  }
+  
+  #fullView[style*="block"] .transcript-timestamp {
+    font-size: 10px;
+  }
+  
+  #fullView[style*="block"] .transcript-item-text {
+    font-size: calc(13px * var(--fs));
+    line-height: 1.6;
+  }
+  
+  #fullView[style*="block"] .transcript-jump-container { display: none !important; }
+}
+
+@media (max-width: 768px) {
+  .header-inner { height: 56px; }
+  .brand-text { display: none; }
+  .font-size-controls { display: none; }
+  .hero { padding: 40px 0; }
+  .hero-title { font-size: 26px; }
+  .search-form { flex-direction: column; }
+  .search-btn { width: 100%; }
+  .search-options { flex-direction: column; }
+  .search-mode-btn { width: 100%; justify-content: center; }
+  .results-summary.active { flex-direction: column; align-items: stretch; text-align: center; }
+  .results-info { justify-content: center; }
+  .episode-header { flex-direction: column; align-items: stretch; }
+  .episode-actions { justify-content: stretch; }
+  .episode-actions > * { flex: 1; justify-content: center; }
+  .snippet { flex-direction: column; gap: 8px; }
+  .timestamp-btn { align-self: flex-start; }
+  .directory-header { flex-direction: column; align-items: stretch; }
+  .directory-search { max-width: none; }
+  .directory-item { flex-direction: column; align-items: stretch; gap: 12px; }
+  .directory-item-btn { width: 100%; text-align: center; }
+  
+  /* Detail nav stays at very top on mobile */
+  .detail-nav { 
+    top: 0 !important; 
+  }
+  .detail-nav-inner { 
+    flex-direction: row; 
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .detail-nav-buttons { 
+    justify-content: flex-start;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .btn-back, .btn-home {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .btn-back svg, .btn-home svg {
+    width: 14px;
+    height: 14px;
+  }
+  .btn-copy-episode {
+    padding: 6px 8px;
+    font-size: 12px;
+    gap: 4px;
+    flex-shrink: 1;
+  }
+  .btn-copy-episode svg { width: 14px; height: 14px; }
+  
+  /* Episode Navigation - kompakt auf Mobile */
+  .episode-nav-inline {
+    order: 0;
+    flex-shrink: 0;
+  }
+  .episode-nav-inline.visible {
+    display: flex !important;
+  }
+  .ep-nav-info {
+    font-size: 10px;
+    min-width: 32px;
+  }
+  .ep-nav-btn {
+    width: 26px;
+    height: 26px;
+  }
+  
+  /* Font size controls ausblenden auf Mobile */
+  #fontSizeControlsVideo {
+    display: none;
+  }
+  .video-meta { flex-wrap: nowrap; }
+  .font-size-controls.fs-mobile {
+    display: flex;
+    margin-inline-start: auto;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .fs-mobile .fs-btn { height: 26px; min-width: 32px; }
+  .fs-mobile .fs-btn:disabled { background: #F3EBD6; color: #B8AC8E; }
+  .fs-mobile .fs-pct { height: 26px; color: var(--gold); }
+  
+  .video-info { padding: 8px 12px; }
+  .video-title { font-size: 13px; }
+  .transcript-toolbar { padding: 8px 12px; gap: 6px; }
+  .transcript-item { padding: 12px 16px; }
+  .transcript-item-text { font-size: calc(14px * var(--fs)); line-height: 1.9; }
+  .pagination { flex-wrap: wrap; }
+  .jump-to-current-inline { padding: 10px 16px; font-size: 13px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 12px; }
+  .hero { padding: 32px 0; }
+  .hero-badge { font-size: 12px; }
+  .hero-title { font-size: 22px; }
+  .hero-subtitle { font-size: 15px; }
+  .search-input { padding: 14px 16px; padding-right: 44px; font-size: 16px; }
+  .search-btn { padding: 14px 20px; }
+  .episode-card { padding: 16px; }
+  .episode-title { font-size: calc(15px * var(--fs-title)); }
+  .cta-banner { padding: 24px 16px; }
+  .cta-title { font-size: 18px; }
+  .transcript-toolbar { flex-wrap: wrap; }
+  .transcript-search-input { width: 100%; order: 1; }
+  .transcript-nav-btns { order: 2; }
+  .transcript-actions { order: 3; margin-right: auto; }
+  /* ENTFERNT: .transcript-scroll { max-height: 400px; } - überschrieb das flex Layout */
+  
+  /* Detail Nav noch kompakter */
+  .detail-nav-inner { gap: 4px; }
+  .btn-back, .btn-home {
+    padding: 5px 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .btn-copy-episode {
+    padding: 5px 6px;
+    font-size: 11px;
+  }
+  .btn-back svg, .btn-home svg {
+    width: 12px;
+    height: 12px;
+  }
+  .ep-nav-btn {
+    width: 24px;
+    height: 24px;
+  }
+  .ep-nav-info {
+    font-size: 9px;
+    min-width: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .btn-back, .btn-home, .search-btn, .transcript-action-btn, .transcript-nav-btn { min-height: 44px; }
+  .btn-view, .timestamp-btn, .pagination-btn, .directory-item-btn, .episode-match-count { min-height: 34px; }
+  .search-history-item, .search-mode-btn { min-height: 40px; }
+  .transcript-item { min-height: 0; }
+}
+
+@media print {
+  .site-header, .hero, .search-container, .search-options, .results-summary, .episode-actions, .cta-banner, .detail-nav, .video-column, .transcript-toolbar, .site-footer, .pagination, .jump-to-current { display: none !important; }
+  body { background: white; font-size: 12pt; }
+  .split-view { display: block; }
+  .transcript-column { max-height: none; border: none; }
+  .transcript-scroll { max-height: none; overflow: visible; }
+}
+
+/* ==================== 2026-12: ARCHIVES, INTRO, SPACING, MOBILE BAR ==================== */
+/* Hero: Titel höher, weniger Leerraum */
+.hero-content { max-width: 860px; }
+.hero { padding: 28px 0 30px; }
+.hero-title { margin: 0 0 18px; }
+.hero-intro { margin-top: 18px; }
+.hero-intro .hero-subtitle { font-size: 16px; margin: 0 0 8px; }
+.hero-others { color: rgba(255, 255, 255, 0.68); font-size: 15px !important; }
+.hero-date { direction: ltr; unicode-bidi: isolate; }
+.search-options { margin-top: 16px; align-items: center; }
+.home-body { margin-top: 20px; }
+.list-body { padding-top: 20px; }
+.cta-banner { margin-top: 0; padding: 24px; }
+.results-summary.active ~ .episodes-grid:not(:empty) + .cta-banner { margin-top: 24px; }
+
+/* Archiv-Auswahl (Suche) */
+.source-switch {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 100px;
+  padding: 3px;
+  gap: 2px;
+}
+.source-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 18px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+.source-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.source-btn.active { background: #fff; color: var(--forest); }
+.arc-status { min-height: 0; font-size: 13px; color: var(--gold-light); margin-top: 8px; }
+.arc-status:empty { display: none; }
+.archive-badge {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 10px;
+  border-radius: 100px;
+  background: var(--gold-soft);
+  color: var(--forest);
+}
+
+/* Archiv-Reiter im Fihrist */
+.source-tabs {
+  display: flex;
+  gap: 6px;
+  margin: -8px 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.source-tab {
+  border: none;
+  background: none;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-secondary);
+  padding: 8px 18px 10px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.source-tab.active { color: var(--forest); border-bottom-color: var(--gold); }
+.directory-item-title .ep-no { color: var(--gold); font-variant-numeric: tabular-nums; margin-inline-end: 6px; }
+
+/* "رصد الأكاذيب والمغالطات" – kleiner Kasten ganz unten */
+.mission-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px auto 0;
+  padding: 10px 18px;
+  max-width: 420px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-white);
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 14px;
+}
+.mission-box svg { width: 16px; height: 16px; color: var(--gold); }
+.ep-loading { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+.btn-index { display: none; }
+
+@media (max-width: 768px) {
+  /* Kopfleiste Handy: الرئيسية + فهرس الحلقات + Schriftgröße immer sichtbar */
+  .site-header .brand, .header-search-btn { display: none !important; }
+  .header-inner { display: flex; justify-content: space-between; gap: 6px; height: 54px; }
+  .header-nav { display: flex; gap: 2px; justify-content: flex-start; min-width: 0; }
+  .nav-link { padding: 7px 8px; font-size: 13.5px; gap: 5px; white-space: nowrap; }
+  .nav-link svg { width: 17px; height: 17px; }
+  #navResults span { display: none; }   /* نتائج البحث: أيقونة فقط على الهاتف */
+  .header-actions { flex-shrink: 0; gap: 0; }
+  .header-actions .font-size-controls { display: flex; }
+  .header-actions .fs-btn { min-width: 30px; height: 30px; }
+  .header-actions .fs-pct { min-width: 38px; height: 30px; font-size: 11px; }
+  .hero { padding: 20px 0 24px; }
+  .hero-title { margin-bottom: 14px; }
+  .search-options { flex-direction: column; gap: 10px; }
+  .source-switch { width: 100%; }
+  .source-btn { flex: 1; padding: 8px 6px; font-size: 15px; }
+  .hero-intro .hero-subtitle { font-size: 15px; line-height: 1.8; }
+  .home-body { margin-top: 16px; }
+  .source-tabs { margin-top: 0; }
+  .source-tab { flex: 1; padding: 8px 4px 10px; }
+  .btn-index { display: inline-flex; }
+  .btn-copy-episode .lbl-full { display: none; }
+  .btn-copy-episode .lbl-short { display: inline; }
+  /* Fihrist kompakt: Titel + Datum, kleine Schaltfläche daneben */
+  .list-body { padding-top: 14px; }
+  .directory-header { margin-bottom: 12px; gap: 10px; }
+  .directory-title { font-size: 20px; }
+  .directory-item { flex-direction: row !important; align-items: center !important; gap: 10px !important; padding: 12px 14px; }
+  .directory-item-title { font-size: calc(15px * var(--fs-title)); }
+  .directory-item-meta { margin: 0; font-size: 12.5px; }
+  .directory-item-btn { width: auto !important; padding: 8px 14px; flex-shrink: 0; }
+  .results-heading { font-size: 17px; align-items: flex-start; }
+  .video-meta .meta-badge { white-space: nowrap; }
+  .video-meta .tv-toggle span { display: none; }
+  .video-meta .tv-toggle { padding: 0 8px; height: 26px; }
+}
+@media (max-width: 360px) {
+  .nav-link { padding: 6px 5px; font-size: 12.5px; gap: 3px; }
+  .nav-link svg { width: 15px; height: 15px; }
+  .header-actions .fs-pct { min-width: 32px; }
+  .header-actions .fs-btn { min-width: 26px; }
+}
+
+/* ==================== TV-PLAYER (Standard, abschaltbar) ==================== */
+.tv-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  font: 600 12px var(--font-heading);
+  cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.tv-toggle svg { width: 15px; height: 15px; }
+.tv-toggle.on { background: var(--gold); border-color: var(--gold); color: var(--forest); }
+.footer-tv { margin-inline-start: auto; }
+.footer-tv .tv-toggle { color: var(--text-secondary); border-color: var(--border); background: var(--bg-subtle); }
+.footer-tv .tv-toggle.on { color: var(--forest); background: var(--gold-soft); border-color: var(--gold); }
+/* Bildschirm mit runden Ecken, immer exakt 16:9 -> keine schwarzen Balken */
+body.tv-player .video-wrapper { background: var(--forest) !important; padding: 14px 14px 0 !important; }
+body.tv-player .main-player {
+  aspect-ratio: 16 / 9;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  width: min(100%, calc((100vh - 230px) * 16 / 9));
+  margin: 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 0 4px #0d1a17, 0 10px 30px rgba(0, 0, 0, 0.35);
+  isolation: isolate;
+}
+body.tv-player .main-player iframe { border-radius: 18px; }
+@media (max-width: 1024px) {
+  body.tv-player #fullView[style*="block"] .video-wrapper { padding: 10px 10px 0 !important; }
+  body.tv-player #fullView[style*="block"] .main-player {
+    width: min(100%, calc(46vh * 16 / 9)) !important;
+    max-height: none !important;
+    border-radius: 14px;
+    box-shadow: 0 0 0 3px #0d1a17, 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  body.tv-player .main-player iframe { border-radius: 14px; }
+}
+
+/* ==================== FOLGE: DATUM, TITEL, SCHRIFTGRÖSSE ==================== */
+/* doppelte ID: übersteuert die kompakten Regeln für Telefone (#fullView[style*="block"] …) */
+#fullView#fullView .video-meta .meta-date {
+  font-size: 17px; line-height: 1; padding: 6px 12px; border-radius: 8px;
+  background: #fff !important; color: var(--date-blue) !important; font-weight: 800;
+}
+#fullView#fullView .video-title {
+  font-size: clamp(16px, 11px + 1.2vw, 23px); line-height: 1.5; font-weight: 700; /* feste Größe: nur der Text wächst mit A+ */
+  margin: 8px 0 2px; overflow-wrap: anywhere; -webkit-line-clamp: 3;
+}
+@media (max-width: 1024px) {
+  #fullView#fullView .video-meta { gap: 6px; }
+  #fullView#fullView .video-meta .meta-badge { font-size: 12px; padding: 3px 6px; }
+  #fullView#fullView .video-meta .meta-date { font-size: 15.5px; padding: 6px 8px; }
+}
+@media (max-width: 380px) {
+  #fullView#fullView .video-meta .meta-badge { font-size: 11px; padding: 3px 4px; }
+  #fullView#fullView .video-meta .meta-date { font-size: 14px; padding: 6px; }
+  #fullView#fullView .video-meta .fs-pct { display: none; }
+}
+
+/* Leiste unter dem Video: Datum rechts, Ausblenden-Knopf mittig, Schriftgröße ganz links */
+#fullView#fullView .video-meta { display: grid; grid-template-columns: 1fr auto 1fr; }
+#fullView#fullView .video-meta .meta-date { grid-area: 1 / 1; justify-self: start; }
+.meta-center { grid-area: 1 / 2; display: inline-flex; align-items: center; gap: 6px; }
+#fullView#fullView .video-meta .fs-mobile {
+  grid-area: 1 / 3; display: flex; margin: 0 auto 0 0; /* Element ist ltr, daher physischer Rand */
+  background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15);
+}
+.strip-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+  height: 30px; padding: 0 10px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1);
+  color: #fff; font: 600 13px var(--font-heading); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+.strip-btn:hover { background: rgba(255,255,255,0.2); }
+.strip-btn svg { width: 16px; height: 16px; }
+/* ausgeblendet: nur eine dünne Linie mit Pfeil; die Tippfläche reicht unsichtbar etwas tiefer */
+.strip-show {
+  display: none; position: relative; z-index: 3; width: 100%; height: 14px; padding: 0; border: none;
+  align-items: center; justify-content: center; cursor: pointer;
+  background: var(--forest); color: #fff; -webkit-tap-highlight-color: transparent;
+}
+.strip-show::after { content: ''; position: absolute; inset: 0 calc(50% - 60px) -12px; }
+.strip-show svg { width: 26px; height: 12px; }
+body.strip-hidden .strip-show { display: flex; }
+body.strip-hidden #fullView#fullView .video-info { display: none; }
+body.strip-hidden #fullView#fullView :is(.video-column, .video-wrapper) { overflow: visible !important; }
+body.strip-hidden #fullView#fullView .video-column { z-index: 3; }
+
+/* ==================== VIDEO-FASSADE (Vorschaubild bis zum Antippen) ==================== */
+/* Fassade trägt ebenfalls .main-player und liegt in derselben Grid-Zelle -> immer exakt gleiche Maße */
+.player-stage { display: grid; }
+.player-stage > * { grid-area: 1 / 1; min-width: 0; }
+.main-player.player-facade { z-index: 2; overflow: hidden; padding: 0; border: none; cursor: pointer; box-shadow: none !important; }
+#fullView #playerFacade[hidden] { display: none !important; }
+.player-facade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.player-facade::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.2); transition: background 0.15s; }
+.player-facade:hover::after { background: rgba(0,0,0,0.3); }
+.player-facade:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.player-facade svg { position: absolute; inset: 0; margin: auto; width: 76px; height: auto; z-index: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4)); }
+.main-player.player-error {
+  z-index: 3; box-shadow: none !important; background: #000; color: #fff; overflow: auto;
+  padding: 16px; text-align: center; font: 600 14px/1.7 var(--font-heading);
+}
+#fullView #playerError[hidden] { display: none !important; }
+.player-error p { margin: 0 0 10px; }
+.player-error button, .player-error a {
+  display: inline-block; margin: 0 6px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--yt-red); background: var(--yt-red); color: #fff; font: inherit; text-decoration: none;
+}
+.player-error a { background: transparent; border-color: rgba(255,255,255,0.6); }
+
+.snippet { cursor: pointer; }
+
+/* ==================== PLAYER-ABDECKUNG (Start / Pause / Ende) ==================== */
+.main-player.player-cover {
+  z-index: 2; overflow: hidden; background: #000; color: #fff; cursor: pointer;
+  box-shadow: none !important;
+  opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
+}
+.main-player.player-cover[data-state] { opacity: 1; visibility: visible; transition: none; }
+.player-cover .pc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.player-cover .pc-shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.72)); }
+/* kleine Taste unten in der Ecke, damit das Bild frei bleibt */
+.player-cover .pc-play {
+  position: absolute; left: 12px; bottom: 9px; width: 32px; height: 32px; padding: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 50%; background: var(--yt-red); color: #fff; cursor: pointer;
+}
+.player-cover .pc-play:hover { background: var(--yt-red-dark); }
+.player-cover .pc-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.player-cover .pc-play svg { width: 16px; height: 16px; display: none; }
+.player-cover[data-state="paused"] .pc-resume, .player-cover[data-state="ended"] .pc-replay,
+.player-cover[data-state="clear"] .pc-pause, .player-cover[data-state="starting"] .pc-pause { display: block; }
+.player-cover[data-state="clear"] .pc-play, .player-cover[data-state="starting"] .pc-play { background: rgba(0,0,0,0.4); opacity: 0.6; }
+.player-cover .pc-spin {
+  position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; display: none;
+  border: 4px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%;
+  animation: pcSpin 0.9s linear infinite;
+}
+.player-cover[data-state="loading"] { cursor: default; }
+.player-cover[data-state="loading"] .pc-spin { display: block; }
+.player-cover[data-state="loading"] .pc-play, .player-cover[data-state="loading"] .pc-bar { display: none; }
+.player-cover .pc-bar {
+  position: absolute; inset: auto 0 0 0; padding: 10px 14px 9px 54px; direction: ltr; cursor: default;
+  display: flex; align-items: center; gap: 10px;
+  font: 600 13px var(--font-heading); font-variant-numeric: tabular-nums;
+}
+.player-cover .pc-seek { flex: 1; min-width: 0; height: 24px; margin: 0; accent-color: var(--yt-red); cursor: pointer; }
+/* starting: Vorschaubild, während ein Sprung aus der Pause lädt · clear: unsichtbar, Antippen = Pause */
+#playerCover[data-state="starting"] > :not(.pc-img, .pc-play), #playerCover[data-state="clear"] > :not(.pc-play) { display: none; }
+#fullView#fullView #playerCover[data-state="clear"] { background: transparent; }
+.player-cover .pc-btn {
+  flex-shrink: 0; height: 32px; min-width: 32px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,0.45); border-radius: 8px; background: rgba(0,0,0,0.45); color: #fff;
+  font: 600 12px var(--font-heading); cursor: pointer;
+}
+.player-cover .pc-btn:hover { background: rgba(0,0,0,0.75); }
+.player-cover .pc-btn svg { width: 18px; height: 18px; }
+.player-cover .pc-options { position: absolute; top: 10px; left: 12px; }
+.player-cover[data-state="loading"] .pc-options { display: none; }
+.player-stage:fullscreen { background: #000; }
+.player-stage:-webkit-full-screen { background: #000; }
+#fullView#fullView .player-stage:fullscreen > .main-player { width: 100vw !important; height: 100vh !important; max-height: none !important; aspect-ratio: auto; border-radius: 0; }
+#fullView#fullView .player-stage:-webkit-full-screen > .main-player { width: 100vw !important; height: 100vh !important; max-height: none !important; aspect-ratio: auto; border-radius: 0; }
+.player-stage:fullscreen .pc-img { object-fit: contain; }
+@keyframes pcSpin { to { transform: rotate(360deg); } }
+
+/* ==================== 2026-12b: KONTRAST + KOMPAKT ==================== */
+:root { --ink: #111613; --date-blue: #0B57D0; --yt-red: #E62117; --yt-red-dark: #B8170F; }
+/* Lesetext + Titel dunkel */
+.transcript-item-text, .snippet-text { color: var(--ink); }
+.episode-title, .directory-item-title, .video-title, .results-heading { color: var(--ink); }
+.video-title { color: #fff; }
+.directory-item-title { font-weight: 700; font-size: calc(16px * var(--fs-title)); }
+.episode-title { font-size: calc(16.5px * var(--fs-title)); line-height: 1.45; }
+/* Datum: kräftiges Blau */
+.episode-date, .directory-item-meta { color: var(--date-blue); font-weight: 600; }
+.directory-item-meta .seg-n { color: #5b6661; font-weight: 500; }
+.video-meta .meta-date { background: rgba(255,255,255,0.95) !important; color: var(--date-blue) !important; font-weight: 700; }
+/* Wiedergabe-/YouTube-Schaltflächen rot */
+.timestamp-btn { background: var(--yt-red); border-color: var(--yt-red); color: #fff; font-weight: 700; }
+.timestamp-btn svg, .timestamp-btn:hover svg { color: #fff; }
+.timestamp-btn:hover { background: var(--yt-red-dark); border-color: var(--yt-red-dark); }
+.ext-player-btn { color: var(--yt-red); border-color: rgba(230,33,23,0.35); }
+.ext-player-btn:hover { color: #fff; background: var(--yt-red); border-color: var(--yt-red); }
+.seg-play-icon { background: var(--yt-red) !important; color: #fff !important; }
+.seg-time-btn:hover .seg-play-icon, .transcript-item.active .seg-play-icon { background: var(--yt-red-dark) !important; }
+.seg-ext-btn { border-color: rgba(230,33,23,0.35); background: #fff; color: var(--yt-red-dark); }
+.seg-ext-btn svg { color: var(--yt-red) !important; }
+.seg-ext-btn:hover { background: var(--yt-red); border-color: var(--yt-red); color: #fff; }
+.seg-ext-btn:hover svg { color: #fff !important; }
+/* Fihrist kompakt */
+.directory-list { gap: 6px; }
+.directory-item { padding: 10px 16px; }
+.directory-item-title { margin: 0 0 2px; line-height: 1.45; }
+.directory-item-meta { margin: 0; line-height: 1.4; font-size: 13px; }
+.pagination { padding: 6px 10px; margin: 0 0 8px; }
+.pagination-btn { padding: 6px 16px; }
+#bottomPager { margin-top: 8px; }
+/* Suchergebnisse kompakt */
+.results-summary.active { padding: 10px 16px; margin-bottom: 12px; gap: 10px; }
+.results-stat-icon { width: 30px; height: 30px; }
+.episodes-grid { gap: 10px; }
+.episode-card { padding: 14px 18px; }
+.episode-header { margin-bottom: 4px; gap: 12px; }
+.episode-meta { margin-bottom: 4px; gap: 10px; }
+.episode-snippets { margin-top: 8px; padding-top: 6px; }
+.snippet { padding: 8px 0; gap: 10px; }
+.snippet-text { line-height: 1.75; }
+.episode-match-count, .btn-view { padding: 6px 12px; }
+.results-heading { margin-bottom: 10px; }
+@media (max-width: 768px) {
+  .directory-item { padding: 9px 12px !important; gap: 8px !important; }
+  .directory-item-btn { padding: 6px 12px; font-size: 13px; }
+  .pagination { padding: 4px 6px; }
+  .pagination-btn { padding: 5px 14px; }
+  .results-summary.active { flex-direction: row !important; align-items: center !important; text-align: start; }
+  .results-info { gap: 14px; }
+  .results-stat-value { font-size: 16px; }
+  .results-clear { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+  .episode-card { padding: 12px 14px; }
+  /* Kopf der Karte: Nummer+Datum, Titel, dann kleine Aktionen in einer Zeile */
+  .episode-header { flex-direction: column; align-items: stretch; gap: 8px; }
+  .episode-actions { justify-content: flex-start; }
+  .episode-actions > * { flex: 0 0 auto !important; }
+  .episode-match-count, .btn-view { padding: 5px 12px; font-size: 13px; }
+  .snippet { flex-direction: column; gap: 4px !important; padding: 8px 0; }
+  .snippet-timestamp { gap: 6px; }
+  .timestamp-btn { padding: 4px 10px; font-size: 12.5px; }
+  .ext-player-btn { width: 28px; height: 28px; }
+  .results-heading { font-size: 16px; margin-bottom: 8px; }
+  .transcript-item { padding: 10px 14px; }
+}
+
+/* Ab Tablet: Nummer, Datum und Aktionen in einer Zeile, der Titel darunter über die ganze Kartenbreite */
+@media (min-width: 769px) {
+  .episode-header { flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .episode-info { display: contents; }
+  .episode-meta { flex: 1; margin-bottom: 0; }
+  .episode-title { order: 1; flex: 0 0 100%; }
+}
+
+/* 2026-12b: Feinschliff */
+.transcript-timestamp { color: var(--ink) !important; font-weight: 700; }
+.results-stat-label, .pagination-info, .directory-count { color: #3f4a45; }
+.source-tabs { margin-bottom: 10px; }
+.source-tab { padding-top: 6px; padding-bottom: 8px; }
+@media (max-width: 768px) {
+  .list-body { padding-top: 10px; }
+  .directory-header { margin-bottom: 8px; gap: 8px; }
+  .directory-search input { padding-top: 9px; padding-bottom: 9px; }
+  .source-tabs { margin-bottom: 8px; }
+  .pagination { border-radius: var(--radius-md); }
+  /* Treffer: Zeitknopf am Zeilenanfang, Text fließt daneben */
+  .snippet { display: block !important; padding: 7px 0; }
+  .snippet::after { content: ''; display: block; clear: both; }
+  .snippet-timestamp { float: right; margin: 3px 0 0 8px; }
+  .snippet-text { line-height: 1.7; }
+  .episode-header { gap: 6px; }
+  .episode-title { font-size: calc(16px * var(--fs-title)); }
+  .results-heading svg { width: 18px; height: 18px; }
+}
+
+.back-toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
+  background: rgba(23, 43, 38, 0.95); color: #fff; padding: 10px 18px; border-radius: 100px;
+  font: 600 14px var(--font-heading); z-index: 10050; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; white-space: nowrap; box-shadow: var(--shadow-lg);
+}
+.back-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.nav-back { color: var(--forest); background: var(--bg-subtle); }
+.nav-back svg { color: var(--forest); }
+.to-top {
+  position: fixed; left: 16px; bottom: 18px; width: 42px; height: 42px; border-radius: 50%;
+  border: none; background: var(--forest); color: #fff; display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-lg); cursor: pointer; z-index: 9000; opacity: 0; pointer-events: none;
+  transform: translateY(10px); transition: opacity .2s, transform .2s;
+}
+.to-top svg { width: 22px; height: 22px; }
+.to-top.show { opacity: .92; pointer-events: auto; transform: none; }
+@media (max-width: 768px) {
+  .nav-back span { display: none; }
+  .nav-back { padding: 7px 7px; }
+}
+@media (max-width: 380px) {
+  .header-nav .nav-link[data-nav] span { font-size: 12px; }
+  .header-actions .fs-pct { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD SCREEN -->
+<div id="passwordScreen" class="password-screen">
+  <div class="password-container">
+    <div class="password-logo">
+      <img src="musaylima.jpeg" alt="مسيلمة" class="password-logo-img">
+    </div>
+    <h1 class="password-title">أرشيف الأكاذيب والمغالطات</h1>
+    <p class="password-subtitle">أدخل كلمة المرور للدخول</p>
+    <form onsubmit="checkPassword(event)" class="password-form">
+      <input type="password" id="passwordInput" class="password-input" placeholder="كلمة المرور" autocomplete="current-password">
+      <button type="submit" class="password-btn">دخول</button>
+    </form>
+    <p id="passwordError" class="password-error"></p>
+  </div>
+</div>
+
+<div class="site-wrapper" id="mainApp" style="display: none;">
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-spinner"></div>
+  <p class="loading-text">جاري تحميل الفهرس...</p>
+  <p class="loading-progress" id="loadingProgress" style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">0%</p>
+</div>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand" onclick="goHome()">
+          <div class="brand-icon"><img src="musaylima.jpeg" alt="مسيلمة" class="brand-logo"></div>
+          <div class="brand-text">
+            <span class="brand-title">أرشيف مسيلمة العشاب</span>
+            <span class="brand-subtitle">أرشيف الأكاذيب والمغالطات</span>
+          </div>
+        </div>
+        <nav class="header-nav">
+          <button class="nav-link nav-back" id="navBack" onclick="appBack()" aria-label="رجوع" title="رجوع" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span>رجوع</span></button>
+          <button class="nav-link active" data-nav="home" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>الرئيسية</span></button>
+          <button class="nav-link" data-nav="results" id="navResults" onclick="openResultsView()" aria-label="نتائج البحث" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M8 8.5h4"/></svg><span>نتائج البحث</span></button>
+          <button class="nav-link" data-nav="list" onclick="openListView()" aria-label="فهرس الحلقات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7"/><path d="M9 11h7"/></svg><span>فهرس الحلقات</span></button>
+        </nav>
+        <div class="header-actions">
+          <div class="font-size-controls" dir="ltr" title="حجم الخط"><button class="fs-btn fs-dec" onclick="changeFontScale(-1)" aria-label="تصغير الخط" title="تصغير الخط">A<span>−</span></button><button class="fs-pct" onclick="resetFontScale()" title="إعادة الخط إلى 100%">100%</button><button class="fs-btn fs-inc" onclick="changeFontScale(1)" aria-label="تكبير الخط" title="تكبير الخط">A<span>+</span></button></div>
+          <button class="header-search-btn" onclick="document.getElementById('mainSearch')?.focus(); goHome();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>بحث...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Search View -->
+    <div id="searchView">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-content">
+            <h1 class="hero-title">قاعدة بيانات: حلقات مسيلمة العشاب</h1>
+            <div class="search-container">
+              <div class="search-form">
+                <div class="search-input-wrapper">
+                  <input type="text" id="mainSearch" class="search-input" placeholder="ابحث عن موضوع، كلمة، أو عبارة..." 
+                    oninput="handleSearchInput()" 
+                    onkeydown="if(event.key==='Enter') doSearch()"
+                    onfocus="showSearchHistory()">
+                  <div class="search-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  </div>
+                </div>
+                <button class="search-btn" onclick="doSearch()">بحث</button>
+              </div>
+            </div>
+            <div class="search-options">
+              <div class="source-switch" role="radiogroup" aria-label="البحث في أرشيف">
+                <button type="button" class="source-btn active" data-arc="m" role="radio" aria-checked="true" onclick="setSearchArc('m')">مسيلمة</button>
+                <button type="button" class="source-btn" data-arc="a" role="radio" aria-checked="false" onclick="setSearchArc('a')">عصيد</button>
+                <button type="button" class="source-btn" data-arc="k" role="radio" aria-checked="false" onclick="setSearchArc('k')">كُلاب</button>
+              </div>
+              <button type="button" id="smartToggleBtn" class="search-mode-btn active" onclick="toggleSmartMode()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/></svg>
+                البحث الذكي (الهمزات والتاءات)
+              </button>
+            </div>
+            <div class="arc-status" id="arcStatus" aria-live="polite"></div>
+            <div class="hero-intro">
+              <p class="hero-subtitle">أرشيف شامل يضم جميع التفريغات النصية لحلقات مسيلمة العشاب (<span class="hero-count" data-stat="m.count">…</span> حلقة في <span class="hero-count" data-stat="m.pages">…</span> صفحة) لرصد أكاذيبه وتلفيقاته ومغالطاته وتناقضاته، مع تحديد التوقيت بالدقيقة والثانية. التفريغ النصي من تاريخ <span class="hero-date" data-stat="m.first">…</span> إلى تاريخ <span class="hero-date" data-stat="m.last">…</span>.</p>
+              <p class="hero-subtitle hero-others">ويضم الأرشيف أيضًا: تفريغات أحمد عصيد (<span class="hero-count" data-stat="a.count">…</span> حلقة في <span class="hero-count" data-stat="a.pages">…</span> صفحة)، وتفريغات عبد الخالق كُلاب (<span class="hero-count" data-stat="k.count">…</span> حلقة في <span class="hero-count" data-stat="k.pages">…</span> صفحة).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <section class="container home-body">
+        <div class="search-history" id="searchHistory">
+          <div class="search-history-header">
+            <span class="search-history-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              عمليات البحث السابقة
+            </span>
+            <button class="search-history-clear" onclick="clearSearchHistory()">مسح الكل</button>
+          </div>
+          <div class="search-history-items" id="searchHistoryItems"></div>
+        </div>
+        
+        <h2 class="results-heading" id="resultsHeading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M8 8.5h4"/></svg><span>نتائج البحث عن: «<span class="rq" id="resultsHeadingQuery"></span>» في أرشيف <span class="rq" id="resultsHeadingArc"></span></span></h2>
+        <div class="results-summary" id="resultsSummary">
+          <div class="results-info">
+            <div class="results-stat">
+              <div class="results-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+              <div class="results-stat-text">
+                <span class="results-stat-value" id="epCount">0</span>
+                <span class="results-stat-label">حلقات مطابقة</span>
+              </div>
+            </div>
+            <div class="results-stat">
+              <div class="results-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+              <div class="results-stat-text">
+                <span class="results-stat-value" id="hitCount">0</span>
+                <span class="results-stat-label">مرات الذكر</span>
+              </div>
+            </div>
+          </div>
+          <button class="results-clear" onclick="clearSearch()">مسح البحث</button>
+        </div>
+        
+        <div class="episodes-grid" id="results"></div>
+        
+        <div class="cta-banner" id="ctaBanner" onclick="openListView()">
+          <div class="cta-content">
+            <div class="cta-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></div>
+            <h3 class="cta-title">تصفح فهرس الحلقات الكامل</h3>
+            <p class="cta-subtitle">استعرض جميع الحلقات المتاحة في الأرشيف</p>
+          </div>
+        </div>
+
+        <div class="mission-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>رصد الأكاذيب والمغالطات</span>
+        </div>
+      </section>
+    </div>
+    
+    <!-- List View -->
+    <div id="listView" style="display: none;">
+      <section class="container list-body">
+        <div class="directory-header">
+          <div>
+            <h1 class="directory-title">فهرس الحلقات <span class="directory-count" id="listCount"></span></h1>
+          </div>
+          <div class="directory-search">
+            <input type="text" id="listFilter" placeholder="ابحث برقم أو عنوان الحلقة..." oninput="listPage=1; renderList()">
+          </div>
+        </div>
+        <div class="source-tabs" role="tablist" aria-label="اختر الأرشيف">
+          <button type="button" class="source-tab active" data-arc="m" onclick="setListArc('m')">مسيلمة</button>
+          <button type="button" class="source-tab" data-arc="a" onclick="setListArc('a')">عصيد</button>
+          <button type="button" class="source-tab" data-arc="k" onclick="setListArc('k')">كُلاب</button>
+        </div>
+        <div class="pagination" id="topPager"></div>
+        <div class="directory-list" id="listContainer"></div>
+        <div class="pagination" id="bottomPager"></div>
+      </section>
+    </div>
+    
+    <!-- Episode Detail View with Split Layout -->
+    <div id="fullView" style="display: none;">
+      <div class="detail-nav">
+        <div class="container">
+          <div class="detail-nav-inner">
+            <div class="detail-nav-buttons">
+              <button class="btn-back" onclick="closeFullView()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19 7-7-7-7"/><path d="M19 12H5"/></svg>
+                رجوع
+              </button>
+              <button class="btn-home" onclick="goHome()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                الرئيسية
+              </button>
+              <button class="btn-back btn-index" onclick="openListView()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                الفهرس
+              </button>
+            </div>
+            <button class="btn-copy-episode" id="copyEpisodeBtn" onclick="copyTranscript(this)" title="نسخ نص الحلقة كاملا">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span class="lbl-full">نسخ نص الحلقة كاملا</span>
+              <span class="lbl-short">نسخ النص</span>
+              <span class="lbl-done">تم النسخ ✓</span>
+            </button>
+            <div class="episode-nav-inline" id="episodeNavInline">
+              <button class="ep-nav-btn" id="nextEpisodeBtnTop" onclick="goToNextSearchResult()" disabled title="الحلقة التالية">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <span class="ep-nav-info" id="episodeNavInfoTop">-</span>
+              <button class="ep-nav-btn" id="prevEpisodeBtnTop" onclick="goToPrevSearchResult()" disabled title="الحلقة السابقة">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+            </div>
+            <div class="font-size-controls" id="fontSizeControlsVideo" dir="ltr" title="حجم الخط"><button class="fs-btn fs-dec" onclick="changeFontScale(-1)" aria-label="تصغير الخط" title="تصغير الخط">A<span>−</span></button><button class="fs-pct" onclick="resetFontScale()" title="إعادة الخط إلى 100%">100%</button><button class="fs-btn fs-inc" onclick="changeFontScale(1)" aria-label="تكبير الخط" title="تكبير الخط">A<span>+</span></button></div>
+          </div>
+        </div>
+      </div>
+      
+      <section class="container">
+        <div id="fullContent"></div>
+      </section>
+      
+      <!-- Jump to Current Button -->
+      <button class="jump-to-current" id="jumpToCurrentBtn" onclick="jumpToCurrentSegment()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>
+        العودة للموضع الحالي
+      </button>
+    </div>
+  </main>
+  
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-text">أرشيف الأكاذيب والمغالطات</span>
+        <span class="footer-tv"><button class="tv-toggle" onclick="toggleTvPlayer()" title="عرض مشغّل يوتيوب كشاشة بزوايا مستديرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="m8 2 4 4 4-4"/></svg><span>مشغّل بشكل شاشة</span></button></span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="إلى أعلى الصفحة" title="إلى أعلى الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button>
+<!-- YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+// ==================== PASSWORD PROTECTION ====================
+const CORRECT_PASSWORD = '12308122026123';
+const AUTH_KEY = 'musaylima_auth_v2'; // neuer Schlüssel -> alle alten Anmeldungen ungültig
+try { localStorage.removeItem('musaylima_auth'); } catch (e) {}
+
+function checkPassword(e) {
+  e.preventDefault();
+  const input = document.getElementById('passwordInput').value;
+  const error = document.getElementById('passwordError');
+  
+  if (input === CORRECT_PASSWORD) {
+    localStorage.setItem(AUTH_KEY, 'true');
+    document.getElementById('passwordScreen').classList.add('hidden');
+    document.getElementById('mainApp').style.display = '';
+    loadApp();
+  } else {
+    error.textContent = 'كلمة المرور غير صحيحة';
+    document.getElementById('passwordInput').value = '';
+  }
+}
+
+function checkAuth() {
+  if (localStorage.getItem(AUTH_KEY) === 'true') {
+    document.getElementById('passwordScreen').classList.add('hidden');
+    document.getElementById('mainApp').style.display = '';
+    loadApp();
+  }
+}
+
+// ==================== STATE ====================
+let appLoaded = false;
+let listPage = 1;
+const PAGE_SIZE = 50;
+let smartModeEnabled = true;
+let searchTimeout = null;
+const SEARCH_HISTORY_KEY = 'fayed_search_history';
+let currentView = 'search';
+let currentEpisodeId = null;
+let globalSearchQuery = ''; // Store the search query for episode navigation
+let globalSearchResults = []; // Store search results for navigation
+
+// Player State
+let ytPlayer = null;
+let ytPlayerReady = false;
+let ytApiReady = false; // Track if YouTube API is loaded
+let pendingSeekTime = 0;
+let pendingVideoData = null; // Store video data when API not ready: {containerId, videoId, startSeconds}
+let currentEpisode = null;
+let activeSegmentIndex = -1;
+let autoScrollEnabled = true;
+let userScrolling = false;
+let userScrollTimeout = null;
+let syncInterval = null;
+let transcriptSearchQuery = '';
+let transcriptSearchMatches = [];
+let currentSearchMatchIndex = -1;
+
+// Icons
+const playIcon = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>';
+const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/></svg>';
+const boltIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+
+// ==================== YOUTUBE API ====================
+function onYouTubeIframeAPIReady() {
+  console.log('YouTube IFrame API Ready');
+  ytApiReady = true;
+  
+  // If there's pending video data, create the player now
+  if (pendingVideoData) {
+    const { containerId, videoId, startSeconds } = pendingVideoData;
+    pendingVideoData = null;
+    
+    // Small delay to ensure DOM is ready
+    setTimeout(() => {
+      if (document.getElementById(containerId)) {
+        createYouTubePlayer(containerId, videoId, startSeconds);
+      }
+    }, 50);
+  }
+}
+
+// ==================== VIDEO-FASSADE ====================
+let facadeVideo = null; // {videoId, startSeconds}, solange der Player noch nicht gestartet wurde
+
+function playerFacadeHtml(videoId) {
+  const img = `https://i.ytimg.com/vi/${videoId}/`;
+  return `<button type="button" class="main-player player-facade" id="playerFacade" onclick="activateVideo()" aria-label="تشغيل الفيديو">
+              <img src="${img}maxresdefault.jpg" alt="" onload="if (this.naturalWidth <= 120) this.onerror()" onerror="this.onerror = this.onload = null; this.src = '${img}hqdefault.jpg'">
+              <svg viewBox="0 0 68 48" fill="none" aria-hidden="true"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#E62117"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
+            </button>
+            <div class="main-player player-error" id="playerError" role="alert" hidden>
+              <p>تعذّر تحميل مشغّل يوتيوب. تحقّق من اتصالك ثم أعد المحاولة.</p>
+              <button type="button" onclick="retryVideo()">إعادة المحاولة</button>
+              <a href="https://www.youtube.com/watch?v=${videoId}" target="_blank" rel="noopener">المشاهدة على يوتيوب</a>
+            </div>`;
+}
+
+// Erst beim Antippen (Vorschaubild oder Zeitmarke) wird der YouTube-Player geladen und gestartet
+function activateVideo(seconds) {
+  if (!facadeVideo) return;
+  const { videoId, startSeconds } = facadeVideo;
+  facadeVideo = null;
+  const facade = document.getElementById('playerFacade');
+  if (facade) facade.hidden = true;
+  setPlayerCover('loading');
+  loadVideoPlayer(videoId, seconds ?? startSeconds);
+}
+
+function retryVideo() {
+  // Das API-Skript selbst fehlt -> nur ein Neuladen der Seite holt es erneut
+  window.location.reload();
+}
+
+function createYouTubePlayer(containerId, videoId, startSeconds = 0) {
+  if (ytPlayer) {
+    ytPlayer.destroy();
+    ytPlayer = null;
+    ytPlayerReady = false;
+  }
+  
+  // Store the start time for seeking after player is ready
+  pendingSeekTime = startSeconds;
+  
+  // youtube-nocookie = erweiterter Datenschutzmodus des offiziellen Players
+  ytPlayer = new YT.Player(containerId, {
+    host: 'https://www.youtube-nocookie.com',
+    videoId: videoId,
+    playerVars: {
+      origin: window.location.origin,
+      autoplay: 1,
+      playsinline: 1,
+      iv_load_policy: 3,
+      hl: 'ar',
+      rel: 0,
+      modestbranding: 1,
+      ...(startSeconds > 0 ? { start: Math.floor(startSeconds) } : {})
+    },
+    events: {
+      onReady: onPlayerReady,
+      onStateChange: onPlayerStateChange,
+      onApiChange: turnCaptionsOff,
+      onError: onPlayerError
+    }
+  });
+}
+
+// ==================== PLAYER-ABDECKUNG ====================
+// Verdeckt YouTube-Einblendungen beim Laden, bei Pause und am Ende – nie bei laufender Wiedergabe: YouTube zeigt
+// seine Tasten nach dem Start ~4 s, sie zu verdecken ließ das Bild eingefroren wirken (Wunsch des Besitzers: zeigen).
+// Während der Wiedergabe liegt sie unsichtbar darüber: einmal antippen = Pause.
+// Meldet YouTube Werbung (Status -1/5) oder wählt man „خيارات يوتيوب“, ist der Player frei bedienbar.
+let coverTimer = null;
+let pauseTimer = null;
+let youtubeControls = false; // für diese Folge die Original-Schaltflächen benutzen
+let playerHasPlayed = false;
+
+function playerCoverHtml(videoId) {
+  const img = `https://i.ytimg.com/vi/${videoId}/`;
+  return `<div class="main-player player-cover" id="playerCover" onclick="onCoverClick()">
+              <img class="pc-img" src="${img}maxresdefault.jpg" alt="" onload="if (this.naturalWidth <= 120) this.onerror()" onerror="this.onerror = this.onload = null; this.src = '${img}hqdefault.jpg'">
+              <span class="pc-shade"></span>
+              <span class="pc-spin" role="status" aria-label="جارٍ تحميل الفيديو"></span>
+              <button class="pc-play" type="button" aria-label="تشغيل أو إيقاف">
+                <svg class="pc-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                <svg class="pc-resume" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 4 21 12 8 20"/></svg>
+                <svg class="pc-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+              <button class="pc-btn pc-options" type="button" onclick="event.stopPropagation(); showYouTubeControls()" title="السرعة والجودة والترجمة">خيارات يوتيوب</button>
+              <span class="pc-bar" onclick="event.stopPropagation()">
+                <span class="pc-now">0:00</span>
+                <input class="pc-seek" type="range" min="0" max="1" step="1" value="0" aria-label="موضع الفيديو" oninput="updateCoverTime(+this.value)" onchange="seekToTime(+this.value)">
+                <span class="pc-total">0:00</span>
+                ${document.fullscreenEnabled || document.webkitFullscreenEnabled ? `<button class="pc-btn" type="button" onclick="toggleStageFullscreen()" title="ملء الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>` : ''}
+              </span>
+            </div>`;
+}
+
+function formatClock(sec) {
+  const t = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+// state: 'loading' | 'starting' | 'clear' | 'paused' | 'ended' | null (frei)
+function setPlayerCover(state, delay = 0) {
+  clearTimeout(coverTimer);
+  if (youtubeControls) state = null;
+  if (delay) { coverTimer = setTimeout(() => setPlayerCover(state), delay); return; }
+  const cover = document.getElementById('playerCover');
+  if (!cover) return;
+  if (!state) { cover.removeAttribute('data-state'); return; }
+  cover.dataset.state = state;
+  if ((state === 'paused' || state === 'ended') && ytPlayer && ytPlayerReady) updateCoverTime(ytPlayer.getCurrentTime());
+}
+
+function updateCoverTime(sec) {
+  const cover = document.getElementById('playerCover');
+  if (!cover || !ytPlayer || !ytPlayerReady) return;
+  const total = ytPlayer.getDuration() || 0;
+  const seek = cover.querySelector('.pc-seek');
+  seek.max = Math.max(1, Math.floor(total));
+  seek.value = Math.floor(sec);
+  cover.querySelector('.pc-now').textContent = formatClock(sec);
+  cover.querySelector('.pc-total').textContent = formatClock(total);
+}
+
+function coverState() {
+  return document.getElementById('playerCover')?.dataset.state || null;
+}
+
+function onCoverClick() {
+  const state = coverState();
+  if (!ytPlayer || !ytPlayerReady) return;
+  if (state === 'clear' || state === 'starting') ytPlayer.pauseVideo();
+  else if (state === 'paused' || state === 'ended') playFromCover();
+}
+
+function playFromCover() {
+  ytPlayer.playVideo();
+  setPlayerCover('starting');
+  releaseCoverUnlessLoading();
+}
+
+// Autoplay blockiert oder Werbung: Player nach kurzer Zeit freigeben. Solange YouTube nur noch lädt,
+// bleibt die Abdeckung liegen, sonst erscheinen Ladekreis und Pause-Taste mitten im Bild.
+function releaseCoverUnlessLoading(tries = 0) {
+  clearTimeout(coverTimer);
+  coverTimer = setTimeout(() => {
+    if (tries < 10 && ytPlayer && ytPlayerReady && ytPlayer.getPlayerState() === YT.PlayerState.BUFFERING) releaseCoverUnlessLoading(tries + 1);
+    else setPlayerCover(null);
+  }, tries ? 1000 : 1500);
+}
+
+function showYouTubeControls() {
+  youtubeControls = true;
+  setPlayerCover(null);
+}
+
+function toggleStageFullscreen() {
+  const stage = document.querySelector('.player-stage');
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } else {
+    const entered = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
+    Promise.resolve(entered).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  }
+  if (coverState() === 'paused') playFromCover();
+}
+
+// ==================== UNTERTITEL AUS ====================
+// YouTube schaltet automatische Untertitel je nach Gerät/Konto selbst ein – auch erst mitten in der Wiedergabe;
+// cc_load_policy kann sie nur erzwingen, nicht abschalten. Daher fortlaufend ausschalten,
+// solange nicht „خيارات يوتيوب“ gewählt ist (dort gilt die CC-Taste).
+function turnCaptionsOff() {
+  if (youtubeControls || !ytPlayer || !ytPlayerReady) return;
+  try { ytPlayer.setOption('captions', 'track', {}); } catch (e) {}
+}
+
+function onPlayerReady(event) {
+  ytPlayerReady = true;
+  playerHasPlayed = false;
+  turnCaptionsOff();
+  releaseCoverUnlessLoading();
+  
+  // Seek to the pending time if it was set (more reliable than start parameter)
+  // Use multiple attempts as adblockers can interfere with the initial seek
+  if (pendingSeekTime > 0) {
+    const targetTime = pendingSeekTime;
+    let seekAttempts = 0;
+    const maxAttempts = 5;
+    
+    const attemptSeek = () => {
+      if (pendingSeekTime !== targetTime) return; // inzwischen andere Stelle gewählt
+      seekAttempts++;
+      if (ytPlayer && ytPlayerReady) {
+        try {
+          const currentTime = ytPlayer.getCurrentTime();
+          // Check if we're close enough to target (within 2 seconds)
+          if (Math.abs(currentTime - targetTime) > 2) {
+            ytPlayer.seekTo(targetTime, true);
+            
+            // Verify seek worked after a short delay
+            if (seekAttempts < maxAttempts) {
+              setTimeout(() => {
+                if (ytPlayer && ytPlayerReady && pendingSeekTime === targetTime) {
+                  const newTime = ytPlayer.getCurrentTime();
+                  // If still not at target, try again
+                  if (Math.abs(newTime - targetTime) > 2) {
+                    attemptSeek();
+                  }
+                }
+              }, 500);
+            }
+          }
+        } catch (e) {
+          console.warn('Seek attempt failed:', e);
+          if (seekAttempts < maxAttempts) {
+            setTimeout(attemptSeek, 300);
+          }
+        }
+      }
+    };
+    
+    // Initial delay to let player stabilize
+    setTimeout(attemptSeek, 150);
+  }
+  
+  startSyncInterval();
+}
+
+function onPlayerStateChange(event) {
+  if (event.data === YT.PlayerState.PLAYING) {
+    startSyncInterval();
+    turnCaptionsOff();
+    playerHasPlayed = true;
+    clearTimeout(pauseTimer);
+    setPlayerCover('clear'); // Bild sofort zeigen, nie über laufendem Ton verdecken
+    
+    // When video starts playing, verify we're at the correct position
+    // This handles cases where adblocker interfered with initial seek
+    if (pendingSeekTime > 0 && ytPlayer) {
+      setTimeout(() => {
+        if (ytPlayer && ytPlayerReady && pendingSeekTime > 0) {
+          try {
+            const currentTime = ytPlayer.getCurrentTime();
+            // If we're still far from target (more than 3 seconds off), seek again
+            if (Math.abs(currentTime - pendingSeekTime) > 3) {
+              console.log('Video started at wrong position, seeking to:', pendingSeekTime);
+              ytPlayer.seekTo(pendingSeekTime, true);
+            } else {
+              // Reset pendingSeekTime once we've verified position is correct
+              pendingSeekTime = 0;
+            }
+          } catch (e) {}
+        }
+      }, 300);
+    }
+  } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+    // Keep syncing even when paused to show correct position
+    // Kurze Verzögerung bei Pause: beim Spulen meldet YouTube kurzzeitig PAUSED
+    clearTimeout(pauseTimer);
+    if (event.data === YT.PlayerState.ENDED) setPlayerCover('ended');
+    else if (playerHasPlayed) pauseTimer = setTimeout(() => setPlayerCover('paused'), 200);
+  } else {
+    clearTimeout(pauseTimer);
+    // Werbung oder nicht gestartet: Player frei bedienbar lassen
+    if (playerHasPlayed && event.data !== YT.PlayerState.BUFFERING) setPlayerCover(null);
+  }
+}
+
+function onPlayerError(event) {
+  console.error('YouTube Player Error:', event.data);
+  setPlayerCover(null);
+}
+
+function startSyncInterval() {
+  if (syncInterval) clearInterval(syncInterval);
+  syncInterval = setInterval(syncTranscriptWithVideo, 500);
+}
+
+function stopSyncInterval() {
+  if (syncInterval) {
+    clearInterval(syncInterval);
+    syncInterval = null;
+  }
+}
+
+function syncTranscriptWithVideo() {
+  if (!ytPlayer || !ytPlayerReady || !currentEpisode) return;
+  turnCaptionsOff();
+  
+  try {
+    // Prüfe den Player-Status - während Werbung (state -1 oder 5) nicht aktualisieren
+    const playerState = ytPlayer.getPlayerState();
+    // -1 = nicht gestartet, 5 = Video cued (oft während Werbung)
+    // Während dieser Zustände behalten wir die aktuelle Auswahl bei
+    if (playerState === -1 || playerState === 5) {
+      return; // Behalte aktuelle Auswahl während Werbung/Buffering
+    }
+    
+    const currentTime = ytPlayer.getCurrentTime();
+    
+    // Ignoriere ungültige Zeitwerte (können während Werbung auftreten)
+    if (currentTime < 0 || !isFinite(currentTime)) {
+      return; // Behalte aktuelle Auswahl bei ungültigen Werten
+    }
+    
+    const segments = currentEpisode.segments;
+    
+    let newActiveIndex = -1;
+    for (let i = segments.length - 1; i >= 0; i--) {
+      if (currentTime >= segments[i].sec) {
+        newActiveIndex = i;
+        break;
+      }
+    }
+    
+    // Nur aktualisieren wenn ein gültiger Index gefunden wurde
+    // oder wenn wir am Anfang des Videos sind (Zeit < erstes Segment)
+    if (newActiveIndex !== activeSegmentIndex && newActiveIndex >= 0) {
+      activeSegmentIndex = newActiveIndex;
+      updateActiveSegmentUI();
+      
+      if (autoScrollEnabled && !userScrolling && newActiveIndex >= 0) {
+        scrollToSegment(newActiveIndex, 'smooth');
+      }
+    }
+  } catch (e) {
+    // Player may not be ready - behalte aktuelle Auswahl
+  }
+}
+
+function seekToTime(seconds) {
+  if (facadeVideo) {
+    activateVideo(seconds);
+    return;
+  }
+  // Player lädt noch: neue Zielzeit übernehmen
+  if (!ytPlayerReady) {
+    if (pendingVideoData) pendingVideoData.startSeconds = seconds;
+    else pendingSeekTime = seconds;
+    return;
+  }
+  if (ytPlayer && ytPlayerReady) {
+    pendingSeekTime = 0; // frühere Startzeit verwerfen, sonst springt der Player nach dem Start zurück
+    ytPlayer.seekTo(seconds, true);
+    ytPlayer.playVideo(); // auch aus Pause, nach dem Ende oder wenn nie gestartet
+    updateCoverTime(seconds);
+    if (coverState() === 'paused' || coverState() === 'ended') {
+      setPlayerCover('starting');
+      releaseCoverUnlessLoading();
+    }
+    
+    // Find and set active segment
+    const segments = currentEpisode?.segments || [];
+    for (let i = segments.length - 1; i >= 0; i--) {
+      if (seconds >= segments[i].sec) {
+        activeSegmentIndex = i;
+        updateActiveSegmentUI();
+        break;
+      }
+    }
+  }
+}
+
+// ==================== LOAD DATA (Katalog + komprimierte Teildateien) ====================
+// data/catalog.json  : leichter Index (Titel, Datum, Zahlen) -> sofort verfügbar
+// data/<arc>-NN.<hash>.json.gz : Volltexte, je 250 Folgen; werden in IndexedDB gecacht
+const ARCS = ['m', 'a', 'k'];
+const ARC_LABEL = { m: 'مسيلمة', a: 'عصيد', k: 'كُلاب' };
+const ARC_KEY = 'musaylima_search_arc';
+let CATALOG = null;
+const EPS = { m: [], a: [], k: [] };       // Index = Nummer - 1 (chronologisch, älteste = 1)
+const EP_BY_KEY = new Map();               // "m-12" -> Folge
+const shardPromises = new Map();
+const arcPromises = {};
+const arcReady = {};
+const arcProgress = {};
+let searchArc = 'm';
+let listArc = 'm';
+try { const v = localStorage.getItem(ARC_KEY); if (ARCS.includes(v)) { searchArc = v; listArc = v; } } catch (e) {}
+
+function fmtDate(d) { return d ? d.replace(/-/g, '.') : ''; }
+function epNo(ep) { return String(ep.n).padStart(4, '0'); }
+function getEp(key) {
+  key = String(key);
+  return EP_BY_KEY.get(key) || (/^\d+$/.test(key) ? EP_BY_KEY.get('m-' + key) : null) || null;
+}
+
+function loadApp() {
+  if (appLoaded) return;
+  appLoaded = true;
+  // Alte Datenbank (vor dem Neuaufbau) entfernen, um Speicher freizugeben
+  try { indexedDB.deleteDatabase('musaylima-db'); localStorage.removeItem('data-version'); } catch (e) {}
+
+  loadCatalog()
+    .then(cat => {
+      CATALOG = cat;
+      buildEpisodes(cat);
+      renderStats();
+      document.getElementById('loadingOverlay').style.display = 'none';
+      initFontSize();
+      updateArcButtons();
+      if (window.Worker) initSearchWorker();
+      setupAppHistory();
+      handleRoute();
+      ensureArchive(searchArc).catch(() => {});   // Volltexte im Hintergrund laden
+      cleanupShardCache();
+    })
+    .catch(err => {
+      console.error('Error:', err);
+      document.getElementById('loadingOverlay').innerHTML = '<p style="color:#DC2626; font-weight:600; text-align:center;">خطأ في تحميل البيانات<br><small>تحقق من الاتصال ثم أعد تحميل الصفحة</small></p>';
+    });
+}
+
+async function loadCatalog() {
+  let ver = '';
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) ver = (await r.json()).version || '';
+  } catch (e) {}
+  const r = await fetch('data/catalog.json' + (ver ? '?v=' + encodeURIComponent(ver) : ''));
+  if (!r.ok) throw new Error('catalog ' + r.status);
+  return await r.json();
+}
+
+function buildEpisodes(cat) {
+  EP_BY_KEY.clear();
+  for (const arc of ARCS) {
+    const info = cat.archives[arc];
+    EPS[arc] = (info ? info.eps : []).map(([n, title, date, vid, segCount, pages]) => {
+      const ep = { id: arc + '-' + n, arc, n, title, date, url: 'https://www.youtube.com/watch?v=' + vid, segCount, pages, segments: null };
+      EP_BY_KEY.set(ep.id, ep);
+      return ep;
+    });
+  }
+  sortedListCache = null;
+}
+
+function renderStats() {
+  document.querySelectorAll('[data-stat]').forEach(el => {
+    const [arc, key] = el.dataset.stat.split('.');
+    const info = CATALOG.archives[arc];
+    if (!info) return;
+    const v = info[key];
+    el.textContent = typeof v === 'number' ? v.toLocaleString('en-US') : fmtDate(v);
+  });
+}
+
+// ---------- IndexedDB-Cache für die .gz-Teildateien (Dateiname enthält Hash) ----------
+let idbPromise = null;
+function idb() {
+  if (!idbPromise) {
+    idbPromise = !window.indexedDB ? Promise.resolve(null) : new Promise(res => {
+      try {
+        const r = indexedDB.open('musaylima-shards', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('files');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
+  }
+  return idbPromise;
+}
+async function idbGet(k) {
+  const db = await idb(); if (!db) return null;
+  return new Promise(res => {
+    try { const r = db.transaction('files').objectStore('files').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }
+    catch (e) { res(null); }
+  });
+}
+async function idbPut(k, v) {
+  const db = await idb(); if (!db) return;
+  try { db.transaction('files', 'readwrite').objectStore('files').put(v, k); } catch (e) {}
+}
+async function cleanupShardCache() {
+  const db = await idb(); if (!db || !CATALOG) return;
+  const keep = new Set();
+  ARCS.forEach(a => (CATALOG.archives[a]?.shards || []).forEach(s => keep.add(s.f)));
+  try {
+    const st = db.transaction('files', 'readwrite').objectStore('files');
+    const r = st.getAllKeys();
+    r.onsuccess = () => r.result.forEach(k => { if (!keep.has(k)) st.delete(k); });
+  } catch (e) {}
+}
+
+async function fetchBytes(url, onBytes) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  if (!r.body || !onBytes) return await r.arrayBuffer();
+  const reader = r.body.getReader();
+  const chunks = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); n += value.length; onBytes(value.length);
+  }
+  const out = new Uint8Array(n); let p = 0;
+  for (const c of chunks) { out.set(c, p); p += c.length; }
+  return out.buffer;
+}
+
+async function gunzipJson(buf) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream not supported');
+  const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(stream).json();
+}
+
+function loadShard(arc, sh, onBytes) {
+  if (shardPromises.has(sh.f)) return shardPromises.get(sh.f);
+  const pr = (async () => {
+    let buf = await idbGet(sh.f);
+    if (buf) { if (onBytes) onBytes(sh.bytes); }
+    else { buf = await fetchBytes('data/' + sh.f, onBytes); idbPut(sh.f, buf); }
+    const data = await gunzipJson(buf);
+    const forWorker = [];
+    for (const e of data.eps) {
+      const ep = EPS[arc][e.n - 1];
+      if (!ep) continue;
+      ep.segments = e.s.map(([sec, txt]) => ({ ts: fmtSec(sec), sec, txt }));
+      forWorker.push({ id: ep.id, n: ep.n, title: ep.title, date: ep.date, url: ep.url, s: e.s });
+    }
+    if (searchWorker) searchWorker.postMessage({ type: 'ADD', data: { arc, episodes: forWorker } });
+    return true;
+  })();
+  shardPromises.set(sh.f, pr);
+  pr.catch(() => shardPromises.delete(sh.f));
+  return pr;
+}
+
+function shardFor(ep) {
+  return (CATALOG.archives[ep.arc]?.shards || []).find(s => ep.n >= s.from && ep.n <= s.to);
+}
+
+// Ein ganzes Archiv (alle Teile) für die Suche laden – höchstens 3 Downloads parallel
+function ensureArchive(arc) {
+  if (arcPromises[arc]) return arcPromises[arc];
+  const shards = CATALOG.archives[arc]?.shards || [];
+  const total = shards.reduce((s, x) => s + x.bytes, 0) || 1;
+  let got = 0;
+  arcProgress[arc] = 0; updateArcStatus();
+  const tick = n => { got += n; arcProgress[arc] = Math.min(99, Math.round(got / total * 100)); updateArcStatus(); };
+  const queue = shards.slice();
+  const p = Promise.all([0, 1, 2].map(async () => {
+    while (queue.length) { const sh = queue.shift(); await loadShard(arc, sh, tick); }
+  })).then(() => { arcReady[arc] = true; arcProgress[arc] = 100; updateArcStatus(); });
+  arcPromises[arc] = p;
+  p.catch(err => { console.error(err); delete arcPromises[arc]; arcProgress[arc] = -1; updateArcStatus(); });
+  return p;
+}
+
+function updateArcStatus() {
+  const el = document.getElementById('arcStatus');
+  if (!el) return;
+  const pr = arcProgress[searchArc];
+  if (arcReady[searchArc] || pr === undefined) el.textContent = '';
+  else if (pr < 0) el.textContent = 'تعذّر تحميل أرشيف ' + ARC_LABEL[searchArc] + '، تحقّق من الاتصال ثم أعد المحاولة.';
+  else el.textContent = 'جاري تجهيز أرشيف ' + ARC_LABEL[searchArc] + ' للبحث… ' + pr + '%';
+}
+
+function updateArcButtons() {
+  document.querySelectorAll('.source-btn').forEach(b => {
+    const on = b.dataset.arc === searchArc;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.source-tab').forEach(b => b.classList.toggle('active', b.dataset.arc === listArc));
+}
+
+function setSearchArc(arc) {
+  if (!ARCS.includes(arc) || arc === searchArc) return;
+  searchArc = arc;
+  try { localStorage.setItem(ARC_KEY, arc); } catch (e) {}
+  updateArcButtons();
+  updateArcStatus();
+  ensureArchive(arc).catch(() => {});
+  const q = document.getElementById('mainSearch')?.value.trim();
+  if (q && q.length >= 2) doSearch(true);
+}
+
+function setListArc(arc) {
+  if (!ARCS.includes(arc)) return;
+  listArc = arc;
+  listPage = 1;
+  document.getElementById('listFilter').value = '';
+  updateArcButtons();
+  renderList();
+}
+
+// ==================== SEARCH WORKER ====================
+let searchWorker = null;
+let searchWorkerReady = false;
+
+function initSearchWorker() {
+  if (searchWorker) searchWorker.terminate();
+  searchWorker = new Worker('search-worker.js?v=3');
+  searchWorkerReady = true;
+  searchWorker.onmessage = (e) => {
+    const { type, data } = e.data;
+    if (type === 'SEARCH_RESULTS') handleSearchResults(data);
+  };
+  searchWorker.onerror = (error) => {
+    console.error('Search worker error:', error);
+    searchWorkerReady = false;
+    searchWorker = null;
+  };
+}
+
+// Suchergebnisse vom Worker verarbeiten
+function handleSearchResults(data) {
+  const { results, totalHits, totalEpisodes, searchTime } = data;
+  maybeScrollToResults();
+  
+  // Store for episode navigation
+  globalSearchQuery = document.getElementById('mainSearch')?.value?.trim() || '';
+  globalSearchResults = results.map(r => ({ epId: r.id, startSec: r.firstMatchSec }));
+  
+  document.getElementById('resultsSummary').classList.add('active');
+  onResultsShown();
+  document.getElementById('epCount').textContent = totalEpisodes;
+  document.getElementById('hitCount').textContent = totalHits;
+  document.getElementById('ctaBanner').style.display = results.length > 0 ? 'none' : 'block';
+  
+  if (results.length === 0) {
+    document.getElementById('results').innerHTML = `
+      <div style="text-align:center; padding:60px 20px; color:var(--text-secondary);">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:16px; opacity:0.5;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <p style="font-size:17px; margin:0 0 8px;">لا توجد نتائج مطابقة</p>
+        <p style="font-size:14px; margin:0;">جرب كلمات مختلفة أو تفعيل البحث الذكي</p>
+      </div>`;
+    return;
+  }
+  
+  const q = globalSearchQuery;
+  const smartRegex = smartModeEnabled ? buildSmartRegex(q) : null;
+  const simpleRegex = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  
+  document.getElementById('results').innerHTML = results.map(ep => {
+    const snippetsHtml = ep.snippets.map(snip => {
+      let preview = snip.text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      preview = smartModeEnabled && smartRegex ? preview.replace(smartRegex, '<mark>$1</mark>') : preview.replace(simpleRegex, '<mark>$1</mark>');
+      return `
+        <div class="snippet" onclick="onSnippetClick('${ep.id}', ${snip.sec})">
+          <div class="snippet-timestamp">
+            <button class="timestamp-btn" onclick="event.stopPropagation(); jumpToEpisode('${ep.id}', ${snip.sec})">
+              ${playIcon} ${snip.ts}
+            </button>
+            ${extPlayerBtn(ep.id, snip.sec)}
+          </div>
+          <div class="snippet-text">${preview}...</div>
+        </div>
+      `;
+    }).join('');
+    
+    return `
+      <article class="episode-card">
+        <div class="episode-header">
+          <div class="episode-info">
+            <div class="episode-meta">
+              <span class="episode-number">${String(ep.n).padStart(4, '0')}</span>
+              <span class="episode-date">📅 ${ep.date}</span>
+            </div>
+            <h3 class="episode-title">${ep.title}</h3>
+          </div>
+          <div class="episode-actions">
+            <div class="episode-match-count">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              ${ep.hits} مرة
+            </div>
+            <button class="btn-view" onclick="openFullView('${ep.id}', ${ep.firstMatchSec})">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              عرض
+            </button>
+          </div>
+        </div>
+        ${snippetsHtml ? `<div class="episode-snippets">${snippetsHtml}</div>` : ''}
+      </article>
+    `;
+  }).join('');
+  
+  console.log(`Search: ${totalEpisodes} episodes, ${totalHits} hits in ${searchTime.toFixed(0)}ms`);
+}
+
+// ==================== ROUTING ====================
+function handleRoute() {
+  const hash = window.location.hash || '#search';
+  if (hash === '#search' || hash === '' || hash === '#') {
+    showSearchView();
+  } else if (hash === '#results') {
+    showResultsView();
+  } else if (hash === '#list' || hash.startsWith('#list/')) {
+    const arc = hash.split('/')[1];
+    if (ARCS.includes(arc)) listArc = arc;
+    showListView();
+  } else if (hash.startsWith('#episode/')) {
+    const parts = hash.split('/');
+    const epId = parts[1] && getEp(parts[1]) ? getEp(parts[1]).id : null;
+    const seconds = parts[2] ? parseInt(parts[2]) || 0 : 0;
+    if (epId) showFullView(epId, seconds);
+    else showSearchView();
+  } else {
+    showSearchView();
+  }
+}
+
+// ==================== ZURÜCK-TASTE WIE IN EINER APP ====================
+// Verlauf: [Schutz-Eintrag] -> [Startseite] -> Seiten …
+// "Zurück" führt immer zur vorherigen Seite im Archiv; auf der Startseite erscheint ein Hinweis,
+// erst ein zweites "Zurück" innerhalb von 2,5 s verlässt den Aufruf.
+let lastExitBackAt = 0;
+let restoringScroll = null;
+
+// Wichtig: Chrome (Android) überspringt beim Zurück-Knopf Verlaufseinträge, die ohne
+// Benutzerinteraktion angelegt wurden. Daher wird der Schutz-Eintrag erst bei der ersten
+// Berührung/Taste angelegt (und nach jedem Auslösen bei der nächsten Berührung erneuert).
+let historyArmed = false;
+function isHomeHash(h) { return !h || h === '#' || h === '#search'; }
+function setupAppHistory() {
+  const st = history.state || {};
+  if (st.app) { historyArmed = st.app !== 'guard'; return; }   // Reload: Verlauf besteht schon
+  history.replaceState({ app: 'guard' }, '', location.hash || '#search');
+  historyArmed = false;
+  // Hat der Nutzer die Seite schon berührt (z. B. Kennwort eingegeben), sofort absichern
+  if (navigator.userActivation && navigator.userActivation.hasBeenActive) armAppHistory();
+}
+function armAppHistory() {
+  if (historyArmed) return;
+  const st = history.state || {};
+  if (!st.app) return;                       // Verlauf noch nicht eingerichtet (z. B. Kennwortseite)
+  if (st.app !== 'guard') { historyArmed = true; return; }
+  historyArmed = true;
+  history.pushState({ app: isHomeHash(location.hash) ? 'home' : 'page' }, '', location.hash || '#search');
+}
+['pointerup', 'touchend', 'keydown', 'click'].forEach(ev =>
+  window.addEventListener(ev, armAppHistory, { capture: true, passive: true }));
+
+function appBack() {
+  const st = history.state || {};
+  if (st.app === 'page') history.back();
+  else goHome();
+}
+
+function showBackToast(text) {
+  let t = document.getElementById('backToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'backToast';
+    t.className = 'back-toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+window.addEventListener('popstate', (e) => {
+  const st = e.state || {};
+  // Offenes Fenster (externer Player) zuerst schließen
+  if (document.getElementById('extModal')) closeExtModal();
+  if (st.app === 'guard') {
+    historyArmed = false;
+    if (currentView !== 'search' || !isHomeHash(location.hash)) {
+      // Von einer Unterseite zurück -> Startseite (nicht verlassen)
+      history.replaceState({ app: 'guard' }, '', '#search');
+      armAppHistory();
+      handleRoute();
+      return;
+    }
+    const now = Date.now();
+    if (now - lastExitBackAt < 2500) { history.back(); return; }   // zweites Zurück: wirklich verlassen
+    lastExitBackAt = now;
+    armAppHistory();
+    showBackToast('اضغط «رجوع» مرة أخرى للخروج من الموقع');
+    return;
+  }
+  restoringScroll = typeof st.y === 'number' ? st.y : null;
+  handleRoute();
+  if (restoringScroll !== null) {
+    const y = restoringScroll;
+    restoringScroll = null;
+    requestAnimationFrame(() => setTimeout(() => window.scrollTo(0, y), 30));
+  }
+});
+
+function navigateTo(route, replace = false) {
+  // Scrollposition der aktuellen Seite merken, damit "Zurück" an dieselbe Stelle führt
+  try { history.replaceState(Object.assign({}, history.state || {}, { y: window.scrollY }), '', location.hash || '#search'); } catch (e) {}
+  if (replace) history.replaceState({ app: 'page' }, '', route);
+  else history.pushState({ app: route === '#search' ? 'home' : 'page' }, '', route);
+  handleRoute();
+}
+
+// ==================== VIEWS ====================
+function showSearchView(keepResults = false) {
+  cleanup();
+  // Startseite = sauber: Suchbegriff und Ergebnisse leeren
+  if (!keepResults && (hasActiveResults() || document.getElementById('mainSearch')?.value)) clearSearch();
+  currentView = 'search';
+  currentEpisodeId = null;
+  document.getElementById('fullView').style.display = 'none';
+  document.getElementById('listView').style.display = 'none';
+  document.getElementById('searchView').style.display = 'block';
+  document.querySelector('.site-header')?.style.setProperty('display', '');
+  updateNavActive('home');
+  updateResultsNav();
+  if (!keepResults) window.scrollTo(0, 0);
+}
+
+function showListView() {
+  cleanup();
+  currentView = 'list';
+  currentEpisodeId = null;
+  document.getElementById('searchView').style.display = 'none';
+  document.getElementById('fullView').style.display = 'none';
+  document.getElementById('listView').style.display = 'block';
+  document.querySelector('.site-header')?.style.setProperty('display', '');
+  updateNavActive('list');
+  renderList();
+  window.scrollTo(0, 0);
+}
+
+function showFullView(epId, startSeconds = 0, searchQuery = null) {
+  // neue Folge oder Rückkehr von einer anderen Seite: Leiste wieder zeigen
+  if (currentView !== 'episode' || currentEpisodeId !== epId) document.body.classList.remove('strip-hidden');
+  cleanup();
+  
+  const ep = getEp(epId);
+  if (!ep) { navigateTo('#search', true); return; }
+  if (!ep.segments) {
+    // Volltext dieser Folge (nur ihre Teildatei) nachladen
+    currentView = 'episode';
+    currentEpisodeId = ep.id;
+    document.getElementById('searchView').style.display = 'none';
+    document.getElementById('listView').style.display = 'none';
+    document.getElementById('fullView').style.display = 'block';
+    document.getElementById('fullContent').innerHTML = '<div class="ep-loading"><div class="loading-spinner" style="margin:0 auto 12px"></div>جاري تحميل الحلقة…</div>';
+    const sh = shardFor(ep);
+    (sh ? loadShard(ep.arc, sh) : Promise.reject(new Error('no shard'))).then(() => {
+      if (currentEpisodeId === ep.id && location.hash.startsWith('#episode/')) showFullView(ep.id, startSeconds, searchQuery);
+    }).catch(() => {
+      if (currentEpisodeId === ep.id) document.getElementById('fullContent').innerHTML = '<div class="ep-loading">تعذّر تحميل الحلقة، تحقّق من الاتصال ثم أعد المحاولة.</div>';
+    });
+    return;
+  }
+
+  currentView = 'episode';
+  currentEpisodeId = epId;
+  currentEpisode = ep;
+  activeSegmentIndex = -1;
+  autoScrollEnabled = true;
+  transcriptSearchQuery = '';
+  transcriptSearchMatches = [];
+  
+  // Get search query from main search if not provided
+  const mainSearchQuery = searchQuery || document.getElementById('mainSearch')?.value?.trim() || '';
+  
+  const videoId = extractVideoId(ep.url);
+  
+  // Build Split View HTML
+  document.getElementById('fullContent').innerHTML = `
+    <div class="split-view">
+      <!-- Video Column (LEFT side) -->
+      <div class="video-column">
+        <div class="video-wrapper">
+          <div class="player-stage">
+            <div class="main-player" id="mainPlayer"></div>
+            ${videoId ? playerCoverHtml(videoId) + playerFacadeHtml(videoId) : ''}
+          </div>
+          <button class="strip-show" type="button" onclick="toggleInfoStrip()" aria-controls="videoInfo" aria-label="إظهار الشريط" title="إظهار الشريط"><svg viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 7 6 7-6"/></svg></button>
+          <div class="video-info" id="videoInfo">
+            <div class="video-meta">
+              <span class="meta-badge meta-date">${ep.date}</span>
+              <span class="meta-center">
+                <button class="strip-btn" type="button" onclick="toggleInfoStrip()" aria-controls="videoInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg><span>إخفاء</span></button>
+                <button class="tv-toggle" onclick="toggleTvPlayer()" title="عرض المشغّل كشاشة بزوايا مستديرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="m8 2 4 4 4-4"/></svg><span>شاشة</span></button>
+              </span>
+              <div class="font-size-controls fs-mobile" dir="ltr" title="حجم الخط"><button class="fs-btn fs-dec" onclick="changeFontScale(-1)" aria-label="تصغير الخط" title="تصغير الخط">A<span>−</span></button><button class="fs-pct" onclick="resetFontScale()" title="إعادة الخط إلى 100%">100%</button><button class="fs-btn fs-inc" onclick="changeFontScale(1)" aria-label="تكبير الخط" title="تكبير الخط">A<span>+</span></button></div>
+            </div>
+            <h1 class="video-title">${ep.title}</h1>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Transcript Column (RIGHT side) -->
+      <div class="transcript-column">
+        <div class="transcript-header">
+          <h3 class="transcript-header-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            التفريغ النصي
+          </h3>
+          <span class="transcript-segment-count">${ep.segments.length} مقطع</span>
+        </div>
+        <div class="transcript-toolbar">
+          <div class="transcript-search-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" class="transcript-search-input" id="transcriptSearch" 
+              placeholder="بحث..." 
+              oninput="handleTranscriptSearch(this.value)"
+              onkeydown="if(event.key==='Enter') navigateSearchMatch(1)">
+          </div>
+          <div class="transcript-nav-btns">
+            <button class="transcript-nav-btn" onclick="navigateSearchMatch(-1)" title="السابق" id="searchPrevBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <button class="transcript-nav-btn" onclick="navigateSearchMatch(1)" title="التالي" id="searchNextBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="transcript-actions">
+            <button class="transcript-action-btn ${autoScrollEnabled ? 'active' : ''}" id="autoScrollBtn" onclick="toggleAutoScroll()" title="التتبع التلقائي">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </button>
+            <button class="transcript-action-btn" onclick="copyTranscript()" title="نسخ النص">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="transcript-scroll" id="transcriptScroll">
+          <div class="transcript-list" id="transcriptList">
+            ${ep.segments.map((seg, i) => `
+              <div class="transcript-item" id="seg-${i}" data-index="${i}" data-sec="${seg.sec}" onclick="onSegmentClick(${i}, ${seg.sec})">
+                <div class="transcript-item-header">
+                  <button class="seg-time-btn" onclick="event.stopPropagation(); onSegmentClick(${i}, ${seg.sec})" title="تشغيل من هذه الدقيقة" aria-label="تشغيل من ${seg.ts}">
+                    <span class="seg-play-icon"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20"/></svg></span>
+                    <span class="transcript-timestamp">${seg.ts}</span>
+                  </button>
+                  <button class="segment-copy-btn" onclick="copySegment(${i}, this, event)" title="نسخ نص المقطع" aria-label="نسخ نص المقطع">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  </button>
+                  <button class="seg-ext-btn" onclick="openExternalPlayer('${ep.id}', ${seg.sec}, event)" title="تشغيل في تطبيق مشغّل آخر على جهازك من هذه الدقيقة" aria-label="مشغّل آخر">
+                    ${EXT_ICON}<span>مشغّل آخر</span>
+                  </button>
+                </div>
+                <div class="transcript-item-text">${escapeHtml(seg.txt)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="transcript-jump-container" id="jumpContainer">
+          <button class="jump-to-current-inline" onclick="scrollToActiveSegment()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            العودة للمقطع الحالي
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // Setup scroll detection
+  const scrollContainer = document.getElementById('transcriptScroll');
+  if (scrollContainer) {
+    scrollContainer.addEventListener('scroll', onTranscriptScroll, { passive: true });
+  }
+  
+  document.getElementById('searchView').style.display = 'none';
+  document.getElementById('listView').style.display = 'none';
+  document.getElementById('fullView').style.display = 'block';
+  document.querySelector('.site-header')?.style.setProperty('display', 'none');
+  updateNavActive(null);
+  
+  facadeVideo = videoId ? { videoId, startSeconds } : null;
+  // Aufruf über eine Zeitmarke = ausdrücklicher Abspielwunsch -> ohne zweites Antippen starten
+  if (startSeconds > 0 || /^#episode\/[^/]+\/\d/.test(location.hash)) activateVideo();
+  
+  // Set initial active segment based on startSeconds
+  if (startSeconds > 0) {
+    for (let i = ep.segments.length - 1; i >= 0; i--) {
+      if (startSeconds >= ep.segments[i].sec) {
+        activeSegmentIndex = i;
+        break;
+      }
+    }
+    // Use requestAnimationFrame to ensure layout is complete before scrolling
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        updateActiveSegmentUI();
+        scrollToSegment(activeSegmentIndex, 'auto');
+        // Note: On mobile, we don't scroll the page - only the transcript container scrolls
+      }, 300);
+    });
+  }
+  
+  // Apply main search query to transcript search if available
+  if (mainSearchQuery && mainSearchQuery.length >= 2) {
+    setTimeout(() => {
+      const transcriptSearchInput = document.getElementById('transcriptSearch');
+      if (transcriptSearchInput) {
+        transcriptSearchInput.value = mainSearchQuery;
+        handleTranscriptSearch(mainSearchQuery);
+      }
+      updateEpisodeNavigation();
+    }, 300);
+  } else {
+    // Clear episode navigation if no search query
+    globalSearchResults = [];
+    updateEpisodeNavigation();
+  }
+  
+  // Sync font size controls on video page
+  updateFontControls();
+  applyTvPlayer();
+  
+  window.scrollTo(0, 0);
+}
+
+function loadVideoPlayer(videoId, startSeconds) {
+  // Create YouTube player - with fallback for delayed API loading (e.g., with adblockers)
+  if (typeof YT !== 'undefined' && YT.Player && ytApiReady) {
+    // API is ready, create player immediately
+    setTimeout(() => createYouTubePlayer('mainPlayer', videoId, startSeconds), 100);
+  } else {
+    // API not yet loaded (possibly blocked/delayed by adblocker)
+    // Store pending data - player will be created when API is ready
+    pendingVideoData = { containerId: 'mainPlayer', videoId, startSeconds };
+    console.log('YouTube API not ready yet, waiting for it to load...');
+    
+    // Set up a check in case API was already loaded but ytApiReady wasn't set
+    // (can happen on first load)
+    const checkApiInterval = setInterval(() => {
+      if (typeof YT !== 'undefined' && YT.Player) {
+        clearInterval(checkApiInterval);
+        if (pendingVideoData && document.getElementById('mainPlayer')) {
+          ytApiReady = true;
+          const data = pendingVideoData;
+          pendingVideoData = null;
+          createYouTubePlayer(data.containerId, data.videoId, data.startSeconds);
+        }
+      }
+    }, 200);
+    
+    // Stop checking after 10 seconds if API never loads
+    setTimeout(() => {
+      clearInterval(checkApiInterval);
+      if (pendingVideoData) {
+        console.error('YouTube API failed to load - video cannot be played');
+        const err = document.getElementById('playerError');
+        if (err) err.hidden = false;
+        setPlayerCover(null);
+      }
+    }, 10000);
+  }
+}
+
+function cleanup() {
+  facadeVideo = null;
+  stopSyncInterval();
+  clearTimeout(coverTimer);
+  clearTimeout(pauseTimer);
+  youtubeControls = false;
+  if (ytPlayer) {
+    try { ytPlayer.destroy(); } catch (e) {}
+    ytPlayer = null;
+    ytPlayerReady = false;
+  }
+  pendingVideoData = null; // Clear any pending video data
+  currentEpisode = null;
+  activeSegmentIndex = -1;
+  hideJumpButton();
+}
+
+function updateNavActive(view) {
+  document.querySelectorAll('.nav-link').forEach(link => link.classList.toggle('active', link.dataset.nav === view));
+  const nb = document.getElementById('navBack');
+  if (nb) nb.hidden = (view === 'home' || view === null && currentView === 'search');
+  updateResultsNav();
+}
+
+function goHome() { navigateTo('#search'); }
+function openListView() { navigateTo('#list'); }
+function closeFullView() { appBack(); }
+function openFullView(epId, seconds) {
+  navigateTo(typeof seconds === 'number' ? `#episode/${epId}/${seconds}` : `#episode/${epId}`);
+}
+// Antippen des Fundstellen-Textes = Abspielen ab dieser Stelle (Textauswahl bleibt möglich)
+function onSnippetClick(epId, seconds) {
+  if (String(window.getSelection() || '').trim()) return;
+  jumpToEpisode(epId, seconds);
+}
+function jumpToEpisode(epId, seconds) { navigateTo(`#episode/${epId}/${seconds}`); }
+
+// ==================== TRANSCRIPT INTERACTION ====================
+function onSegmentClick(index, seconds) {
+  seekToTime(seconds);
+  activeSegmentIndex = index;
+  updateActiveSegmentUI();
+  
+  // Re-enable auto-scroll when user clicks
+  autoScrollEnabled = true;
+  updateAutoScrollButton();
+  hideJumpButton();
+}
+
+function updateActiveSegmentUI() {
+  document.querySelectorAll('.transcript-item').forEach((el, i) => {
+    if (i === activeSegmentIndex) {
+      el.classList.add('active');
+    } else {
+      el.classList.remove('active');
+    }
+  });
+}
+
+function scrollToSegment(index, behavior = 'smooth') {
+  const el = document.getElementById(`seg-${index}`);
+  const container = document.getElementById('transcriptScroll');
+  if (el && container) {
+    const containerRect = container.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    
+    // On mobile (non-split view), scroll the element to center of viewport
+    const isMobile = window.innerWidth <= 1024;
+    
+    let scrollTop;
+    if (isMobile) {
+      // On mobile, center the element in the container
+      scrollTop = container.scrollTop + (elRect.top - containerRect.top) - (containerRect.height / 2) + (elRect.height / 2);
+    } else {
+      // On desktop, position at 1/3 from top
+      scrollTop = container.scrollTop + (elRect.top - containerRect.top) - (containerRect.height / 3);
+    }
+    
+    container.scrollTo({
+      top: Math.max(0, scrollTop),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : behavior
+    });
+  }
+}
+
+function onTranscriptScroll() {
+  // Detect user scrolling
+  if (!userScrolling) {
+    userScrolling = true;
+    
+    // If auto-scroll was enabled and user scrolls, show jump button
+    if (autoScrollEnabled) {
+      autoScrollEnabled = false;
+      updateAutoScrollButton();
+      showJumpButton();
+    }
+  }
+  
+  // Mobile: collapse toolbar when scrolling
+  const toolbar = document.querySelector('.transcript-toolbar');
+  const scrollContainer = document.getElementById('transcriptScroll');
+  if (toolbar && scrollContainer && window.innerWidth <= 1024) {
+    if (scrollContainer.scrollTop > 50) {
+      toolbar.classList.add('collapsed');
+    } else {
+      toolbar.classList.remove('collapsed');
+    }
+  }
+  
+  // Clear previous timeout
+  if (userScrollTimeout) clearTimeout(userScrollTimeout);
+  
+  // After user stops scrolling, mark as not scrolling
+  userScrollTimeout = setTimeout(() => {
+    userScrolling = false;
+  }, 150);
+}
+
+function toggleAutoScroll() {
+  autoScrollEnabled = !autoScrollEnabled;
+  updateAutoScrollButton();
+  
+  if (autoScrollEnabled) {
+    hideJumpButton();
+    if (activeSegmentIndex >= 0) {
+      scrollToSegment(activeSegmentIndex, 'smooth');
+    }
+  }
+}
+
+function updateAutoScrollButton() {
+  const btn = document.getElementById('autoScrollBtn');
+  if (btn) {
+    if (autoScrollEnabled) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  }
+}
+
+function showJumpButton() {
+  const container = document.getElementById('jumpContainer');
+  if (container) container.classList.add('visible');
+}
+
+function hideJumpButton() {
+  const container = document.getElementById('jumpContainer');
+  if (container) container.classList.remove('visible');
+}
+
+function scrollToActiveSegment() {
+  autoScrollEnabled = true;
+  updateAutoScrollButton();
+  hideJumpButton();
+  
+  if (activeSegmentIndex >= 0) {
+    scrollToSegment(activeSegmentIndex, 'smooth');
+  }
+}
+
+// Alias for backwards compatibility
+function jumpToCurrentSegment() {
+  scrollToActiveSegment();
+}
+
+// ==================== EPISODE NAVIGATION (Next/Prev Search Result) ====================
+function updateEpisodeNavigation() {
+  const inlineNav = document.getElementById('episodeNavInline');
+  const prevBtnTop = document.getElementById('prevEpisodeBtnTop');
+  const nextBtnTop = document.getElementById('nextEpisodeBtnTop');
+  const infoTop = document.getElementById('episodeNavInfoTop');
+  
+  if (!inlineNav || !globalSearchQuery || globalSearchResults.length === 0) {
+    if (inlineNav) inlineNav.classList.remove('visible');
+    return;
+  }
+  
+  // Find current episode index in search results
+  const currentIndex = globalSearchResults.findIndex(r => r.epId === currentEpisodeId);
+  
+  if (currentIndex === -1) {
+    inlineNav.classList.remove('visible');
+    return;
+  }
+  
+  inlineNav.classList.add('visible');
+  
+  // Update buttons
+  if (prevBtnTop) prevBtnTop.disabled = currentIndex === 0;
+  if (nextBtnTop) nextBtnTop.disabled = currentIndex === globalSearchResults.length - 1;
+  
+  // Update info
+  if (infoTop) infoTop.textContent = `${currentIndex + 1} / ${globalSearchResults.length}`;
+}
+
+function goToPrevSearchResult() {
+  if (globalSearchResults.length === 0) return;
+  
+  const currentIndex = globalSearchResults.findIndex(r => r.epId === currentEpisodeId);
+  if (currentIndex <= 0) return;
+  
+  const prevResult = globalSearchResults[currentIndex - 1];
+  showFullView(prevResult.epId, prevResult.startSec || 0, globalSearchQuery);
+}
+
+function goToNextSearchResult() {
+  if (globalSearchResults.length === 0) return;
+  
+  const currentIndex = globalSearchResults.findIndex(r => r.epId === currentEpisodeId);
+  if (currentIndex === -1 || currentIndex >= globalSearchResults.length - 1) return;
+  
+  const nextResult = globalSearchResults[currentIndex + 1];
+  showFullView(nextResult.epId, nextResult.startSec || 0, globalSearchQuery);
+}
+
+// ==================== TRANSCRIPT SEARCH ====================
+function handleTranscriptSearch(query) {
+  transcriptSearchQuery = query.trim();
+  transcriptSearchMatches = [];
+  currentSearchMatchIndex = -1;
+  
+  const items = document.querySelectorAll('.transcript-item');
+  const normQuery = normAr(transcriptSearchQuery);
+  
+  items.forEach((item, index) => {
+    const textEl = item.querySelector('.transcript-item-text');
+    const originalText = currentEpisode?.segments[index]?.txt || '';
+    
+    item.classList.remove('search-match');
+    
+    if (transcriptSearchQuery.length >= 2) {
+      const normText = normAr(originalText);
+      if (normText.includes(normQuery)) {
+        transcriptSearchMatches.push(index);
+        item.classList.add('search-match');
+        
+        // Highlight matches with improved regex
+        textEl.innerHTML = highlightText(originalText, transcriptSearchQuery);
+      } else {
+        textEl.innerHTML = escapeHtml(originalText);
+      }
+    } else {
+      textEl.innerHTML = escapeHtml(originalText);
+    }
+  });
+  
+  // Update info and buttons
+  updateSearchInfo();
+  updateSearchNavButtons();
+  
+  // Auto-navigate to first match
+  if (transcriptSearchMatches.length > 0) {
+    currentSearchMatchIndex = 0;
+    scrollToSegment(transcriptSearchMatches[0], 'smooth');
+  }
+}
+
+// Improved highlight function that works with Arabic text
+function highlightText(text, query) {
+  if (!query || query.length < 2 || !text) return escapeHtml(text);
+  
+  // Build a regex that matches the query with optional tashkeel between letters
+  let pattern = '';
+  const tashkeel = '[\u064B-\u065F\u0670\u0640]*';
+  
+  for (let i = 0; i < query.length; i++) {
+    let ch = query[i];
+    
+    // Handle Arabic letter variations
+    if ('اأإآٱ'.includes(ch)) {
+      pattern += '[اأإآٱ]';
+    } else if ('هة'.includes(ch)) {
+      pattern += '[هة]';
+    } else if ('يى'.includes(ch)) {
+      pattern += '[يى]';
+    } else if ('ءؤئ'.includes(ch)) {
+      pattern += '[ءؤئ]';
+    } else if (/\s/.test(ch)) {
+      // For spaces: allow multiple whitespaces
+      pattern += '\\s+';
+      continue; // Don't add tashkeel after space
+    } else {
+      // Escape special regex chars
+      pattern += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    
+    // Allow tashkeel after each letter
+    pattern += tashkeel;
+  }
+  
+  try {
+    const regex = new RegExp(pattern, 'gi');
+    
+    // First find all matches in original text, then build result
+    let result = '';
+    let lastIndex = 0;
+    let match;
+    
+    while ((match = regex.exec(text)) !== null) {
+      // Add escaped text before match
+      result += escapeHtml(text.substring(lastIndex, match.index));
+      // Add marked match (escaped)
+      result += '<mark>' + escapeHtml(match[0]) + '</mark>';
+      lastIndex = regex.lastIndex;
+      
+      // Prevent infinite loops
+      if (match[0].length === 0) {
+        regex.lastIndex++;
+      }
+    }
+    
+    // Add remaining text
+    result += escapeHtml(text.substring(lastIndex));
+    
+    return result;
+  } catch (e) {
+    console.error('Regex error:', e);
+    return escapeHtml(text);
+  }
+}
+
+function navigateSearchMatch(direction) {
+  if (transcriptSearchMatches.length === 0) return;
+  
+  currentSearchMatchIndex += direction;
+  if (currentSearchMatchIndex >= transcriptSearchMatches.length) currentSearchMatchIndex = 0;
+  if (currentSearchMatchIndex < 0) currentSearchMatchIndex = transcriptSearchMatches.length - 1;
+  
+  const targetIndex = transcriptSearchMatches[currentSearchMatchIndex];
+  scrollToSegment(targetIndex, 'smooth');
+  updateSearchInfo();
+}
+
+function updateSearchInfo() {
+  const info = document.getElementById('transcriptInfo');
+  if (!info) return;
+  
+  if (transcriptSearchQuery.length >= 2 && transcriptSearchMatches.length > 0) {
+    info.innerHTML = `<strong>${currentSearchMatchIndex + 1}</strong> من <strong>${transcriptSearchMatches.length}</strong> نتيجة`;
+  } else if (transcriptSearchQuery.length >= 2) {
+    info.innerHTML = `لا توجد نتائج`;
+  } else {
+    info.innerHTML = `<strong>${currentEpisode?.segments.length || 0}</strong> مقطع`;
+  }
+}
+
+function updateSearchNavButtons() {
+  const prevBtn = document.getElementById('searchPrevBtn');
+  const nextBtn = document.getElementById('searchNextBtn');
+  const hasMatches = transcriptSearchMatches.length > 0;
+  
+  if (prevBtn) prevBtn.disabled = !hasMatches;
+  if (nextBtn) nextBtn.disabled = !hasMatches;
+}
+
+// ==================== COPY TRANSCRIPT ====================
+function copyTranscript(sourceBtn) {
+  if (!currentEpisode) return;
+  
+  const text = currentEpisode.segments.map(seg => `[${seg.ts}]\n${seg.txt}`).join('\n\n');
+  const fullText = `${currentEpisode.title}\n${currentEpisode.date}\n\n${text}`;
+  
+  writeToClipboard(fullText).then(() => {
+    // Feedback for the top-bar button
+    if (sourceBtn && sourceBtn.id === 'copyEpisodeBtn') {
+      sourceBtn.classList.add('copied');
+      clearTimeout(sourceBtn._copyTimer);
+      sourceBtn._copyTimer = setTimeout(() => sourceBtn.classList.remove('copied'), 2000);
+      return;
+    }
+    // Show feedback
+    const btn = document.querySelector('.transcript-action-btn[onclick="copyTranscript()"]');
+    if (btn) {
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/></svg> تم النسخ';
+      btn.classList.add('active');
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.classList.remove('active');
+      }, 2000);
+    }
+  }).catch(err => {
+    console.error('Copy failed:', err);
+  });
+}
+
+// ==================== EXTERNAL PLAYER (Apps auf dem Gerät) ====================
+const EXT_PLAYER_KEY = 'musaylima_ext_player';
+const EXT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>';
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+
+function extPlayerBtn(epId, sec, small = false) {
+  return `<button class="ext-player-btn${small ? ' small' : ''}" onclick="openExternalPlayer('${epId}', ${sec}, event)" title="تشغيل في تطبيق مشغّل على جهازك من هذه الدقيقة" aria-label="تشغيل في تطبيق خارجي">${EXT_ICON}</button>`;
+}
+
+function getExtPlayerPref() {
+  try { return localStorage.getItem(EXT_PLAYER_KEY); } catch (e) { return null; }
+}
+function setExtPlayerPref(v) {
+  try { v ? localStorage.setItem(EXT_PLAYER_KEY, v) : localStorage.removeItem(EXT_PLAYER_KEY); } catch (e) {}
+}
+
+function fmtSec(sec) {
+  sec = Math.floor(sec || 0);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
+}
+
+function extLinks(epId, sec) {
+  const ep = getEp(epId);
+  const vid = ep ? extractVideoId(ep.url) : null;
+  if (!vid) return null;
+  const t = Math.max(0, Math.floor(sec || 0));
+  const web = `https://www.youtube.com/watch?v=${vid}&t=${t}s`;
+  // Android: eigenes Schema -> System zeigt "Öffnen mit" (Nur einmal / Immer)
+  const android = `intent://www.youtube.com/watch?v=${vid}&t=${t}s#Intent;scheme=vnd.youtube;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  return { web, android, title: ep.title || '' };
+}
+
+const EXT_METHODS = {
+  chooser: { label: 'اختيار تطبيق من جهازي' },
+  share:   { label: 'قائمة تطبيقات الجهاز' },
+  youtube: { label: 'يوتيوب' }
+};
+
+function availableExtMethods() {
+  const list = [];
+  if (IS_ANDROID) list.push('chooser');
+  if (navigator.share) list.push('share');
+  list.push('youtube');
+  return list;
+}
+
+function runExtMethod(method, links) {
+  if (method === 'chooser' && IS_ANDROID) {
+    window.location.href = links.android;
+  } else if (method === 'share' && navigator.share) {
+    navigator.share({ title: links.title, url: links.web }).catch(() => {});
+  } else {
+    window.open(links.web, '_blank', 'noopener');
+  }
+}
+
+function openExternalPlayer(epId, sec, event) {
+  if (event) { event.stopPropagation(); event.preventDefault(); }
+  const links = extLinks(epId, sec);
+  if (!links) { alert('لا يتوفر رابط فيديو لهذه الحلقة'); return; }
+  const pref = getExtPlayerPref();
+  if (pref && availableExtMethods().includes(pref)) {
+    runExtMethod(pref, links);
+    showExtToast(pref);
+    return;
+  }
+  showExtModal(links, sec);
+}
+
+function closeExtModal() {
+  document.getElementById('extModal')?.remove();
+}
+
+function showExtModal(links, sec) {
+  closeExtModal();
+  const methods = availableExtMethods();
+  const opts = {
+    chooser: { icon: EXT_ICON, desc: 'يعرض النظام التطبيقات المثبّتة (NewPipe، يوتيوب، ...) مع خيار «مرة واحدة» أو «دائمًا»' },
+    share:   { icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>', desc: 'إرسال رابط الدقيقة إلى أي تطبيق مشغّل على جهازك' },
+    youtube: { icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>', desc: 'فتح الرابط مباشرة (تطبيق يوتيوب أو المتصفح)' }
+  };
+  const wrap = document.createElement('div');
+  wrap.id = 'extModal';
+  wrap.className = 'ext-modal-backdrop';
+  wrap.onclick = e => { if (e.target === wrap) closeExtModal(); };
+  wrap.innerHTML = `
+    <div class="ext-modal" role="dialog" aria-modal="true">
+      <h3>التشغيل في تطبيق على جهازك</h3>
+      <p class="ext-desc">يُفتح الفيديو في تطبيق مشغّل خارج الموقع ابتداءً من <span class="ext-time">${fmtSec(sec)}</span>. المشغّل الموجود داخل الموقع يبقى كما هو.</p>
+      ${methods.map(m => `
+        <button class="ext-option" data-method="${m}">
+          ${opts[m].icon}
+          <span><strong>${EXT_METHODS[m].label}</strong><small>${opts[m].desc}</small></span>
+        </button>`).join('')}
+      <label class="ext-remember"><input type="checkbox" id="extRemember"> اجعل اختياري هو الافتراضي دائمًا</label>
+      ${IS_ANDROID ? '<p class="ext-note">إذا فُتح يوتيوب مباشرة دون سؤال: الإعدادات ← التطبيقات ← يوتيوب ← «الفتح افتراضيًا» ← إيقاف فتح الروابط المدعومة.</p>' : ''}
+      <button class="ext-cancel" onclick="closeExtModal()">إلغاء</button>
+    </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('.ext-option').forEach(btn => {
+    btn.onclick = () => {
+      const m = btn.dataset.method;
+      if (document.getElementById('extRemember')?.checked) setExtPlayerPref(m);
+      closeExtModal();
+      runExtMethod(m, links);
+    };
+  });
+}
+
+function showExtToast(method) {
+  document.getElementById('extToast')?.remove();
+  const t = document.createElement('div');
+  t.id = 'extToast';
+  t.className = 'ext-toast';
+  t.innerHTML = `<span>يُفتح عبر: ${EXT_METHODS[method]?.label || ''}</span><button type="button">تغيير</button>`;
+  t.querySelector('button').onclick = () => {
+    setExtPlayerPref(null);
+    t.remove();
+  };
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+// ==================== COPY SINGLE SEGMENT ====================
+function writeToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((resolve, reject) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); }
+    catch (e) { reject(e); }
+    finally { ta.remove(); }
+  });
+}
+
+function copySegment(index, btn, event) {
+  if (event) event.stopPropagation();
+  const seg = currentEpisode?.segments[index];
+  if (!seg) return;
+  const original = btn.innerHTML;
+  writeToClipboard(seg.txt).then(() => {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = original;
+      btn.classList.remove('copied');
+    }, 1500);
+  }).catch(err => console.error('Copy failed:', err));
+}
+
+// ==================== FONT SIZE ====================
+const FONT_SIZE_KEY = 'fayed_font_size';
+const FONT_STEPS = [80, 90, 100, 110, 120, 135, 150, 175, 200, 225, 250, 275, 300, 325, 350];
+let currentFontStep = FONT_STEPS.indexOf(100);
+
+function loadFontStep() {
+  let saved = null;
+  try { saved = localStorage.getItem(FONT_SIZE_KEY); } catch (e) {}
+  const legacy = { small: 90, medium: 100, large: 120 };
+  const pct = legacy[saved] || parseInt(saved, 10) || 100;
+  const idx = FONT_STEPS.indexOf(pct);
+  return idx >= 0 ? idx : FONT_STEPS.indexOf(100);
+}
+
+function applyFontStep(idx) {
+  currentFontStep = Math.max(0, Math.min(FONT_STEPS.length - 1, idx));
+  const pct = FONT_STEPS[currentFontStep];
+  document.documentElement.style.setProperty('--fs', pct / 100);
+  try { localStorage.setItem(FONT_SIZE_KEY, String(pct)); } catch (e) {}
+  updateFontControls();
+}
+
+function updateFontControls() {
+  const pct = FONT_STEPS[currentFontStep];
+  document.querySelectorAll('.fs-pct').forEach(el => { el.textContent = pct + '%'; });
+  document.querySelectorAll('.fs-dec').forEach(el => { el.disabled = currentFontStep === 0; });
+  document.querySelectorAll('.fs-inc').forEach(el => { el.disabled = currentFontStep === FONT_STEPS.length - 1; });
+}
+
+function changeFontScale(dir) { applyFontStep(currentFontStep + dir); }
+
+// Kurzes gelbes Aufleuchten beim Tippen (ohne Abdunkeln)
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.fs-btn');
+  if (!btn) return;
+  btn.classList.add('pressed');
+  clearTimeout(btn._pressT);
+  btn._pressT = setTimeout(() => btn.classList.remove('pressed'), 300);
+});
+function resetFontScale() { applyFontStep(FONT_STEPS.indexOf(100)); }
+
+function initFontSize() { applyFontStep(loadFontStep()); }
+initFontSize();
+
+// ==================== HELPERS ====================
+function extractVideoId(url) {
+  const match = url?.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\?]+)/);
+  return match ? match[1] : null;
+}
+
+function escapeHtml(text) {
+  return text?.replace(/</g, '&lt;').replace(/>/g, '&gt;') || '';
+}
+
+function normAr(s) {
+  if (!s) return '';
+  return s
+    .replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\uFEFF]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ؤئ]/g, 'ء')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .toLowerCase();
+}
+
+function buildSmartRegex(q) {
+  const clean = normAr(q).trim();
+  if (!clean) return null;
+  let pattern = '';
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (ch === 'ا') pattern += '[اأإآٱ]';
+    else if (ch === 'ه') pattern += '[ةه]';
+    else if (ch === 'ي') pattern += '[يى]';
+    else if (ch === 'ء') pattern += '[ءؤئ]';
+    else pattern += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    pattern += '[\u064B-\u065F\u0670\u0640]*';
+  }
+  return new RegExp('(' + pattern + ')', 'gi');
+}
+
+function toggleSmartMode() {
+  smartModeEnabled = !smartModeEnabled;
+  const btn = document.getElementById('smartToggleBtn');
+  btn.className = smartModeEnabled ? 'search-mode-btn active' : 'search-mode-btn';
+  btn.innerHTML = smartModeEnabled 
+    ? `${checkIcon} البحث الذكي (الهمزات والتاءات)`
+    : `${boltIcon} البحث السريع`;
+  const q = document.getElementById('mainSearch')?.value.trim();
+  if (q?.length >= 2) doSearch(true);
+}
+
+// ==================== GLOBAL SEARCH ====================
+function handleSearchInput() {
+  const q = document.getElementById('mainSearch').value.trim();
+  if (q.length > 0) document.getElementById('searchHistory').classList.remove('active');
+  if (q.length < 2) return;
+  if (searchTimeout) clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => doSearch(true), 300);
+}
+
+let scrollToResultsPending = false;
+
+// Nach explizitem Suchen (Enter/Button) automatisch zur Ergebnisliste scrollen
+function maybeScrollToResults() {
+  if (!scrollToResultsPending) return;
+  scrollToResultsPending = false;
+  requestAnimationFrame(() => {
+    const target = document.getElementById('resultsHeading');
+    if (!target) return;
+    const header = document.querySelector('.site-header');
+    const offset = (header ? header.offsetHeight : 0) + 12;
+    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior: 'smooth' });
+  });
+}
+
+function doSearch(fromLive = false) {
+  const q = document.getElementById('mainSearch').value.trim();
+  if (!q || q.length < 2) return;
+  if (!fromLive) {
+    scrollToResultsPending = true;
+    document.getElementById('mainSearch').blur();
+  }
+
+  document.getElementById('searchHistory').classList.remove('active');
+  if (!fromLive) saveToSearchHistory(q);
+
+  // Archiv noch nicht vollständig geladen -> nach dem Laden automatisch suchen
+  const arc = searchArc;
+  if (!arcReady[arc]) {
+    showResultsPending(q, arc);
+    ensureArchive(arc).then(() => {
+      if (searchArc === arc && document.getElementById('mainSearch').value.trim() === q) doSearch(true);
+    }).catch(() => {});
+    return;
+  }
+
+  // Verwende Web Worker wenn verfügbar
+  if (searchWorkerReady && searchWorker) {
+    searchWorker.postMessage({ 
+      type: 'SEARCH', 
+      data: { query: q, smartMode: smartModeEnabled, arc } 
+    });
+    return;
+  }
+
+  // Fallback: Suche im Haupt-Thread
+  const results = [];
+  const normQ = normAr(q);
+  const smartRegex = smartModeEnabled ? buildSmartRegex(q) : null;
+  const simpleRegex = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+
+  for (const ep of EPS[arc]) {
+    if (!ep.segments) continue;
+    let hits = 0;
+    const snippets = [];
+    let firstMatchSec = 0;
+
+    for (const seg of ep.segments) {
+      let matched = false;
+      if (smartModeEnabled) {
+        if (normAr(seg.txt).includes(normQ)) { matched = true; hits += (normAr(seg.txt).split(normQ).length - 1); }
+      } else {
+        if (seg.txt.includes(q)) { matched = true; hits += (seg.txt.split(q).length - 1); }
+      }
+      
+      if (matched) {
+        if (firstMatchSec === 0) firstMatchSec = seg.sec;
+        if (snippets.length < 3) {
+          let preview = seg.txt.substring(0, 200).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          preview = smartModeEnabled && smartRegex ? preview.replace(smartRegex, '<mark>$1</mark>') : preview.replace(simpleRegex, '<mark>$1</mark>');
+          snippets.push({ ts: seg.ts, sec: seg.sec, text: preview });
+        }
+      }
+    }
+
+    if (smartModeEnabled && normAr(ep.title).includes(normQ)) hits++;
+    else if (!smartModeEnabled && ep.title.includes(q)) hits++;
+
+    if (hits > 0) results.push({ ...ep, hits, snippets, firstMatchSec });
+  }
+
+  results.sort((a, b) => b.hits - a.hits);
+  maybeScrollToResults();
+  
+  // Store for episode navigation
+  globalSearchQuery = q;
+  globalSearchResults = results.map(r => ({ epId: r.id, startSec: r.firstMatchSec }));
+
+  document.getElementById('resultsSummary').classList.add('active');
+  onResultsShown();
+  document.getElementById('epCount').textContent = results.length;
+  document.getElementById('hitCount').textContent = results.reduce((s, r) => s + r.hits, 0);
+  document.getElementById('ctaBanner').style.display = results.length > 0 ? 'none' : 'block';
+
+  if (results.length === 0) {
+    document.getElementById('results').innerHTML = `
+      <div style="text-align:center; padding:60px 20px; color:var(--text-secondary);">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:16px; opacity:0.5;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <p style="font-size:17px; margin:0 0 8px;">لا توجد نتائج مطابقة</p>
+        <p style="font-size:14px; margin:0;">جرب كلمات مختلفة أو تفعيل البحث الذكي</p>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('results').innerHTML = results.slice(0, 50).map(ep => `
+    <article class="episode-card">
+      <div class="episode-header">
+        <div class="episode-info">
+          <div class="episode-meta">
+            <span class="episode-number">${String(ep.n).padStart(4, '0')}</span>
+            <span class="episode-date">📅 ${ep.date}</span>
+          </div>
+          <h3 class="episode-title">${ep.title}</h3>
+        </div>
+        <div class="episode-actions">
+          <div class="episode-match-count">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            ${ep.hits} مرة
+          </div>
+          <button class="btn-view" onclick="openFullView('${ep.id}', ${ep.firstMatchSec})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+            عرض
+          </button>
+        </div>
+      </div>
+      ${ep.snippets.length > 0 ? `
+        <div class="episode-snippets">
+          ${ep.snippets.map(snip => `
+            <div class="snippet" onclick="onSnippetClick('${ep.id}', ${snip.sec})">
+              <div class="snippet-timestamp">
+                <button class="timestamp-btn" onclick="event.stopPropagation(); jumpToEpisode('${ep.id}', ${snip.sec})">
+                  ${playIcon} ${snip.ts}
+                </button>
+                ${extPlayerBtn(ep.id, snip.sec)}
+              </div>
+              <div class="snippet-text">${snip.text}...</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    </article>
+  `).join('');
+}
+
+function showResultsPending(q, arc) {
+  document.getElementById('resultsSummary').classList.remove('active');
+  const hq = document.getElementById('resultsHeadingQuery');
+  if (hq) hq.textContent = q;
+  const ha = document.getElementById('resultsHeadingArc');
+  if (ha) ha.textContent = ARC_LABEL[arc];
+  document.getElementById('resultsHeading')?.classList.add('active');
+  document.getElementById('ctaBanner').style.display = 'none';
+  document.getElementById('results').innerHTML = `<div class="ep-loading"><div class="loading-spinner" style="margin:0 auto 12px"></div>جاري تجهيز أرشيف ${ARC_LABEL[arc]} للبحث… ستظهر النتائج تلقائيًا.</div>`;
+  maybeScrollToResults();
+}
+
+function clearSearch() {
+  document.getElementById('mainSearch').value = '';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('resultsSummary').classList.remove('active');
+  document.getElementById('resultsHeading').classList.remove('active');
+  document.getElementById('ctaBanner').style.display = 'block';
+  globalSearchQuery = '';
+  globalSearchResults = [];
+  updateResultsNav();
+  if (location.hash === '#results') history.replaceState({ app: 'home' }, '', '#search');
+}
+
+// ==================== SEARCH RESULTS VIEW ====================
+let lastSearchQuery = '';
+
+function hasActiveResults() {
+  return document.getElementById('resultsSummary')?.classList.contains('active');
+}
+
+function updateResultsNav() {
+  const nav = document.getElementById('navResults');
+  if (nav) nav.hidden = !(hasActiveResults() || lastSearchQuery);
+}
+
+// Wird nach jedem Anzeigen von Suchergebnissen aufgerufen
+function onResultsShown() {
+  const q = document.getElementById('mainSearch')?.value.trim() || globalSearchQuery || '';
+  lastSearchQuery = q;
+  const hq = document.getElementById('resultsHeadingQuery');
+  if (hq) hq.textContent = q;
+  const ha = document.getElementById('resultsHeadingArc');
+  if (ha) ha.textContent = ARC_LABEL[searchArc];
+  document.getElementById('resultsHeading')?.classList.add('active');
+  updateResultsNav();
+  // Route auf #results setzen, damit "Zurück" aus einer Folge wieder zu den Ergebnissen führt
+  if (currentView === 'search' && location.hash !== '#results') {
+    try { history.replaceState(Object.assign({}, history.state || {}, { y: 0 }), '', location.hash || '#search'); } catch (e) {}
+    history.pushState({ app: 'page' }, '', '#results');
+  }
+  if (currentView === 'search') updateNavActive('results');
+}
+
+function openResultsView() { navigateTo('#results'); }
+
+function showResultsView() {
+  showSearchView(true);
+  if (!hasActiveResults() && lastSearchQuery) {
+    document.getElementById('mainSearch').value = lastSearchQuery;
+    doSearch(true);
+  }
+  updateNavActive(hasActiveResults() ? 'results' : 'home');
+  requestAnimationFrame(() => {
+    const target = document.getElementById('resultsHeading');
+    if (target && hasActiveResults()) {
+      const header = document.querySelector('.site-header');
+      const top = target.getBoundingClientRect().top + window.scrollY - ((header ? header.offsetHeight : 0) + 12);
+      window.scrollTo({ top, behavior: 'auto' });
+    }
+  });
+}
+
+// ==================== SEARCH HISTORY ====================
+function getSearchHistory() {
+  try { return JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveToSearchHistory(q) {
+  if (!q || q.length < 2) return;
+  try {
+    let history = getSearchHistory().filter(h => h !== q);
+    history.unshift(q);
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(history.slice(0, 10)));
+  } catch {}
+}
+
+function clearSearchHistory() {
+  localStorage.removeItem(SEARCH_HISTORY_KEY);
+  document.getElementById('searchHistory').classList.remove('active');
+}
+
+function showSearchHistory() {
+  const history = getSearchHistory();
+  if (history.length === 0) return;
+  document.getElementById('searchHistoryItems').innerHTML = history.map(q =>
+    `<span class="search-history-item" onclick="searchFromHistory('${q.replace(/'/g, "\\'")}')">${q}</span>`
+  ).join('');
+  document.getElementById('searchHistory').classList.add('active');
+}
+
+function searchFromHistory(q) {
+  document.getElementById('mainSearch').value = q;
+  document.getElementById('searchHistory').classList.remove('active');
+  doSearch();
+}
+
+document.addEventListener('click', e => {
+  const searchContainer = document.querySelector('.search-container');
+  const hist = document.getElementById('searchHistory');
+  if (searchContainer && hist && !searchContainer.contains(e.target) && !hist.contains(e.target)) {
+    hist.classList.remove('active');
+  }
+});
+
+// ==================== EPISODE LIST ====================
+// Datum "TT-MM-JJJJ" (auch mit . oder /) -> sortierbare Zahl JJJJMMTT
+function epDateKey(ep) {
+  const m = String(ep.date || '').match(/(\d{1,2})\D(\d{1,2})\D(\d{4})/);
+  return m ? (+m[3]) * 10000 + (+m[2]) * 100 + (+m[1]) : 0;
+}
+
+// Fihrist: neueste Folge zuerst (Nummern sind chronologisch: höchste Nummer = neueste)
+let sortedListCache = null;
+function getSortedList() {
+  if (!sortedListCache || sortedListCache.arc !== listArc || sortedListCache.len !== EPS[listArc].length) {
+    sortedListCache = { arc: listArc, len: EPS[listArc].length, items: EPS[listArc].slice().reverse() };
+  }
+  return sortedListCache.items;
+}
+
+function renderList() {
+  updateArcButtons();
+  const filter = document.getElementById('listFilter').value.trim().toLowerCase();
+  const all = getSortedList();
+  const nf = normAr(filter);
+  let filtered = filter ? all.filter(ep => String(ep.n) === filter.replace(/^0+/, '') || normAr(ep.title).includes(nf)) : all;
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (listPage > totalPages) listPage = totalPages;
+  const start = (listPage - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+  document.getElementById('listCount').textContent = `(${filtered.length.toLocaleString('en-US')} حلقة)`;
+
+  const pagerHtml = `
+    <button class="pagination-btn" onclick="changePage(-1)" ${listPage <= 1 ? 'disabled' : ''}>السابق</button>
+    <span class="pagination-info">صفحة ${listPage} من ${totalPages}</span>
+    <button class="pagination-btn" onclick="changePage(1)" ${listPage >= totalPages ? 'disabled' : ''}>التالي</button>
+  `;
+
+  document.getElementById('topPager').innerHTML = pagerHtml;
+  document.getElementById('bottomPager').innerHTML = pagerHtml;
+
+  document.getElementById('listContainer').innerHTML = pageItems.map(ep => `
+    <div class="directory-item" onclick="openFullView('${ep.id}')" style="cursor:pointer">
+      <div class="directory-item-info">
+        <h3 class="directory-item-title"><span class="ep-no">${epNo(ep)}</span>${escapeHtml(ep.title)}</h3>
+        <p class="directory-item-meta">📅 ${ep.date} <span class="seg-n">· ${ep.segCount} مقطع</span></p>
+      </div>
+      <button class="directory-item-btn" onclick="event.stopPropagation(); openFullView('${ep.id}')">عرض</button>
+    </div>
+  `).join('');
+}
+
+function changePage(delta) {
+  listPage += delta;
+  renderList();
+  window.scrollTo(0, 0);
+}
+
+// ==================== SERVICE WORKER (PWA) ====================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(registration => {
+        console.log('Service Worker registered:', registration.scope);
+        
+        // Check for updates
+        registration.addEventListener('updatefound', () => {
+          const newWorker = registration.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // New version available
+              if (confirm('تحديث جديد متاح! هل تريد إعادة تحميل الصفحة؟')) {
+                newWorker.postMessage('skipWaiting');
+                window.location.reload();
+              }
+            }
+          });
+        });
+      })
+      .catch(err => console.log('Service Worker error:', err));
+  });
+}
+
+// ==================== TV-PLAYER (Standard, abschaltbar, nur CSS – kein zusätzlicher Download) ====================
+const TV_KEY = 'musaylima_tv_player_v2'; // neuer Schlüssel -> runde Ecken gelten für alle als Standard
+function applyTvPlayer() {
+  let on = true;
+  try { on = localStorage.getItem(TV_KEY) !== '0'; } catch (e) {}
+  document.body.classList.toggle('tv-player', on);
+  document.querySelectorAll('.tv-toggle').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+// Leiste unter dem Video: beim Betreten jeder Folge sichtbar (showFullView), innerhalb der Folge bleibt die Wahl
+function toggleInfoStrip() { document.body.classList.toggle('strip-hidden'); }
+
+function toggleTvPlayer() {
+  let on = true;
+  try { on = localStorage.getItem(TV_KEY) !== '0'; localStorage.setItem(TV_KEY, on ? '0' : '1'); } catch (e) {}
+  applyTvPlayer();
+}
+applyTvPlayer();
+
+window.addEventListener('scroll', () => {
+  const b = document.getElementById('toTop');
+  if (b) b.classList.toggle('show', window.scrollY > 700 && currentView !== 'episode');
+}, { passive: true });
+
+// ==================== INITIALIZE APP ====================
+// Check auth AFTER all variables are defined
+checkAuth();
+</script>
+</body>
+</html>

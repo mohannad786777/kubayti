@@ -84,7 +84,7 @@ function renderStats() {
 
 // ---------- الأقسام وأنواع البحث ----------
 function setSection(s) {
-  if (s === 't') { toast('قسم الحلقات المفرغة سيضاف قريبًا'); return; }
+  if (s === 't') { location.href = 'episodes/'; return; }
   section = s;
 }
 const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/></svg>';

@@ -16,7 +16,7 @@ w = w[:a] + '''export default {
 };
 
 ''' + w[b:]
-w = re.sub(r"^import (?!DATA_TEXT|\{ createIndex).*\n", '', w, flags=re.M)
+w = re.sub(r"^import (?!DATA_TEXT|EPS_TEXT|\{ createIndex).*\n", '', w, flags=re.M)
 w = re.sub(r"^const IMAGES = \{.*?\n\};\n", '', w, flags=re.M | re.S)
 w = re.sub(r"^const MANIFEST = .*?\n(?=const SEC)", '', w, flags=re.M | re.S)
 w = w.replace("const login = (err = '') => html(LOGIN_HTML", "// ").replace('IMG_', '__IMG_')
@@ -24,5 +24,6 @@ assert 'APP_HTML' not in w and 'LOGIN_HTML' not in w.replace('// ', '') or True
 open(os.path.join(out, 'index.js'), 'w', encoding='utf-8').write(w)
 shutil.copy(os.path.join(R, 'src', 'search.js'), out)
 shutil.copy(os.path.join(R, 'src', 'data.json.txt'), out)
+shutil.copy(os.path.join(R, 'src', 'episodes.json.txt'), out)
 json.dump({'version': 1, 'include': ['/mcp', '/mcp/*'], 'exclude': []}, open(os.path.join(R, '_site', '_routes.json'), 'w'))
 print('_worker.js جاهز')

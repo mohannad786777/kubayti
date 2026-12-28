@@ -56,7 +56,7 @@
             <div class="search-options">
               <div class="source-switch" role="radiogroup" aria-label="قسم القاعدة">
                 <button type="button" class="source-btn active" data-arc="b" role="radio" aria-checked="true" onclick="setSection('b')">الكتب</button>
-                <button type="button" class="source-btn disabled" data-arc="t" role="radio" aria-checked="false" onclick="setSection('t')">الحلقات المفرغة<span class="soon">قريبًا</span></button>
+                <button type="button" class="source-btn" data-arc="t" role="radio" aria-checked="false" onclick="setSection('t')">الحلقات المفرغة</button>
               </div>
               <button type="button" id="smartToggleBtn" class="search-mode-btn active" onclick="toggleSmartMode()"></button>
             </div>
@@ -72,7 +72,7 @@
             </div>
             <div class="hero-intro">
               <p class="hero-subtitle">قاعدة بيانات شاملة تضم كتب عزيز الكبيطي الإدريسي الحسني (<span class="hero-count" data-stat="books">…</span> كتابًا في <span class="hero-count" data-stat="pages">…</span> صفحة) لرصد دعاويه ومغالطاته وتناقضاته، مع الإحالة إلى الكتاب والصفحة المطبوعة والباب والفصل.</p>
-              <p class="hero-subtitle hero-others">وفيها: <span class="hero-count" data-stat="words">…</span> كلمة، و<span class="hero-count" data-stat="toc">…</span> عنوانًا في الفهارس. ويضاف إليها قسم الحلقات المفرغة قريبًا.</p>
+              <p class="hero-subtitle hero-others">وفيها: <span class="hero-count" data-stat="words">…</span> كلمة، و<span class="hero-count" data-stat="toc">…</span> عنوانًا في الفهارس. وفيها أيضًا قسم <a href="episodes/" style="color:inherit;text-decoration:underline">الحلقات المفرغة</a> بالفيديو والتوقيت.</p>
             </div>
           </div>
         </div>
@@ -126,7 +126,7 @@
         </div>
         <div class="source-tabs" role="tablist" aria-label="قسم القاعدة">
           <button type="button" class="source-tab active" data-arc="b" onclick="setSection('b')">الكتب</button>
-          <button type="button" class="source-tab" data-arc="t" onclick="setSection('t')">الحلقات المفرغة<span class="soon">قريبًا</span></button>
+          <button type="button" class="source-tab" data-arc="t" onclick="setSection('t')">الحلقات المفرغة</button>
         </div>
         <div id="listContainer"></div>
       </section>
