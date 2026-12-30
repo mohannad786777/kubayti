@@ -8,44 +8,12 @@ import IMG_LOGO512 from '../public/img/logo-512.webp';
 import IMG_LOGO180 from '../public/img/logo-180.jpg';
 import IMG_HERO520 from '../public/img/hero-520.webp';
 import IMG_HERO900 from '../public/img/hero-900.webp';
-import { createIndex, search, getPage, findPage, bookToc, searchTitles, norm, tokens } from './search.js';
-import EPS_TEXT from './episodes.json.txt';
+import { createIndex, search, getPage, findPage, bookToc, searchTitles } from './search.js';
+import { epTool, EP_META } from './episodes_core.js';
 
 const DATA = JSON.parse(DATA_TEXT);
 const IX = createIndex(DATA, { postings: true });
 const RAW_LEN = new TextEncoder().encode(DATA_TEXT).length;
-// الحلقات المفرغة: [n, العنوان, التاريخ, معرّف يوتيوب, المقاطع [ثانية، نص]]
-const EPS_DATA = JSON.parse(EPS_TEXT);
-const EPS = EPS_DATA.eps.map(e => ({ ...e, N: e.s.map(x => norm(x[1])) }));
-const SERIES = new Map((EPS_DATA.series || []).map(x => [x.key, x]));
-const serOf = e => e.sr && SERIES.get(e.sr) ? { series: SERIES.get(e.sr).title, lesson: e.si } : {};
-const fmtT = sec => [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60].map(x => String(x).padStart(2, '0')).join(':');
-const ytLink = (v, sec) => `https://www.youtube.com/watch?v=${v}&t=${sec}s`;
-function searchEpisodes(q, a) {
-  const ts = [...new Set(tokens(q))]; if (!ts.length) return { query: q, total_episodes: 0, hits: [] };
-  const phrase = norm(q).replace(/\s+/g, ' ').trim(), mode = a.mode || 'smart', lim = Math.max(1, Math.min(+a.limit || 20, 100));
-  const out = [];
-  for (const e of EPS) {
-    if (a.episode && e.n !== +a.episode) continue;
-    const segs = [];
-    e.N.forEach((n, k) => {   // النافذة: المقطع مع التالي (العبارة قد تنقسم بين مقطعين)
-      const w = n + ' ' + (e.N[k + 1] || '');
-      const nx = e.N[k + 1] || '';
-      const ph = w.includes(phrase) && !nx.includes(phrase), all = !ph && ts.every(t => w.includes(t)) && !ts.every(t => nx.includes(t)), any = ts.some(t => n.includes(t));
-      const tier = ph ? 3 : all ? 2 : any ? 1 : 0;
-      if (!tier || (mode === 'phrase' && tier < 3) || (mode === 'all' && tier < 2)) return;
-      if (tier === 1 && !n.includes(ts[0]) && mode !== 'any' && ts.length > 1) return;
-      segs.push({ k, tier });
-    });
-    if (!segs.length) continue;
-    const best = Math.max(...segs.map(x => x.tier));
-    const keep = mode === 'smart' ? segs.filter(x => x.tier === best) : segs;
-    out.push({ episode: e.n, title: e.t, date: e.d, ...serOf(e), match: ['', 'بعض الكلمات', 'كل الكلمات', 'العبارة متصلة'][best], best, count: keep.length,
-      moments: keep.slice(0, 6).map(({ k }) => ({ time: fmtT(e.s[k][0]), sec: e.s[k][0], text: e.s[k][1], youtube: ytLink(e.v, e.s[k][0]) })) });
-  }
-  out.sort((x, y) => y.best - x.best || y.count - x.count || y.episode - x.episode);
-  return { query: q, mode, total_episodes: out.length, hits: out.slice(+a.offset || 0, (+a.offset || 0) + lim).map(({ best, ...r }) => r) };
-}
 const IMAGES = {
   '/img/logo-96.webp': [IMG_LOGO96, 'image/webp'], '/img/logo-192.webp': [IMG_LOGO192, 'image/webp'], '/img/logo-512.webp': [IMG_LOGO512, 'image/webp'],
   '/img/logo-180.jpg': [IMG_LOGO180, 'image/jpeg'], '/img/hero-520.webp': [IMG_HERO520, 'image/webp'], '/img/hero-900.webp': [IMG_HERO900, 'image/webp'],
@@ -109,7 +77,7 @@ const INSTRUCTIONS = `قاعدة بيانات الكبيطي: النص الكا�
   `ابدأ بـ search_books (mode: smart الافتراضي يقدّم الصفحات التي فيها الكلمات متتالية ثم المتقاربة ثم المتفرقة، phrase للعبارة كما هي فقط، all لكل الكلمات في الصفحة، any لأي كلمة، root لكل الصيغ من الجذر مثل كشف ← المكاشفة، الكشوفات). ` +
   `ثم اقرأ الصفحة كاملة بـ get_page قبل نسبة أي كلام إلى الكبيطي، وأحِل دائمًا إلى: اسم الكتاب، ص (الرقم المطبوع). ` +
   `get_toc يعطي فهرس كتاب، وsearch_titles يبحث في عناوين الأبواب والفصول، وlist_books يعرض الكتب. ` +
-  `وفي القاعدة أيضًا الحلقات المفرغة (${EPS.length} حلقة بالتوقيت): search_episodes للبحث فيها، ثم get_transcript لقراءة السياق حول التوقيت قبل النسبة، وlist_episodes لقائمتها؛ أحِل إلى عنوان الحلقة وتاريخها والتوقيت مع رابط يوتيوب. ` +
+  `وفي القاعدة أيضًا الحلقات المفرغة (${EP_META.count} حلقة بالتوقيت، منها دروس وكلمات لغيره في مركزه، فانظر اسم المتكلم في العنوان): search_episodes للبحث فيها، ثم get_transcript لقراءة السياق حول التوقيت قبل النسبة، وlist_episodes لقائمتها؛ أحِل إلى عنوان الحلقة وتاريخها والتوقيت مع رابط يوتيوب. ` +
   `التفريغ آلي فقد يقع فيه خطأ في بعض الكلمات. لا تنسب إليه ما لم يرد في النتائج بنصه. يُكتب اسمه «الكبيطي» بالكاف.`;
 const TOOLS = [
   { name: 'archive_stats', description: 'إحصاءات قاعدة بيانات الكبيطي: عدد الكتب والصفحات والكلمات والعناوين، ونسخة البيانات، والأقسام (الكتب، والحلقات المفرغة قريبًا).', inputSchema: { type: 'object', properties: {} } },
@@ -141,22 +109,13 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { episode: { type: 'integer' }, around_sec: { type: 'integer' }, window: { type: 'integer' }, start_sec: { type: 'integer' }, end_sec: { type: 'integer' } }, required: ['episode'] } },
 ];
 
-function callTool(name, a = {}) {
+async function callTool(name, a = {}) {
   if (name === 'archive_stats') return {
     name: DATA.name, author: DATA.author, data_version: DATA.version, books: DATA.books.length, pages: DATA.pages.length,
     words: DATA.books.reduce((s, b) => s + b.words, 0), toc_entries: DATA.toc.length,
-    sections: { books: 'متاح', transcripts: { episodes: EPS.length, first: EPS[0]?.d, last: EPS[EPS.length - 1]?.d } },
+    sections: { books: 'متاح', transcripts: { episodes: EP_META.count, first: EP_META.first, last: EP_META.last, series: EP_META.series } },
   };
-  if (name === 'list_episodes') return EPS.slice().reverse().map(e => ({ episode: e.n, title: e.t, date: e.d, ...serOf(e), duration: fmtT(e.s.length ? e.s[e.s.length - 1][0] : 0), youtube: 'https://www.youtube.com/watch?v=' + e.v }));
-  if (name === 'search_episodes') return searchEpisodes(String(a.query || ''), a);
-  if (name === 'get_transcript') {
-    const e = EPS.find(x => x.n === +a.episode); if (!e) return { error: 'رقم الحلقة غير موجود (انظر list_episodes)' };
-    let from = 0, to = 1e9;
-    if (a.around_sec != null) { const w = Math.max(20, Math.min(+a.window || 120, 1800)); from = +a.around_sec - w; to = +a.around_sec + w; }
-    if (a.start_sec != null) from = +a.start_sec; if (a.end_sec != null) to = +a.end_sec;
-    return { episode: e.n, title: e.t, date: e.d, ...serOf(e), youtube: 'https://www.youtube.com/watch?v=' + e.v,
-      segments: e.s.filter(x => x[0] >= from && x[0] <= to).map(x => ({ time: fmtT(x[0]), sec: x[0], text: x[1] })) };
-  }
+  if (name === 'list_episodes' || name === 'search_episodes' || name === 'get_transcript') return epTool(name, a);
   if (name === 'list_books') return DATA.books.map(b => ({ book: b.id, title: b.title, publisher: b.publisher, edition: b.edition, pages: b.pages }));
   if (name === 'search_books') {
     const lim = Math.max(1, Math.min(+a.limit || 20, 100));
@@ -188,7 +147,7 @@ async function mcp(req, env, path) {
   if (req.method === 'GET') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST', ...cors } });
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: cors });
   let body; try { body = await req.json(); } catch { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400, cors); }
-  const one = m => {
+  const one = async m => {
     if (!m || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return { jsonrpc: '2.0', id: m?.id ?? null, error: { code: -32600, message: 'Invalid Request' } };
     if (m.id === undefined || m.id === null) return null;   // إشعار
     try {
@@ -199,7 +158,7 @@ async function mcp(req, env, path) {
       if (m.method === 'tools/list') return { jsonrpc: '2.0', id: m.id, result: { tools: TOOLS } };
       if (m.method === 'tools/call') {
         try {
-          const out = callTool(m.params?.name, m.params?.arguments || {});
+          const out = await callTool(m.params?.name, m.params?.arguments || {});
           return { jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: JSON.stringify(out, null, 1) }] } };
         } catch (e) { return { jsonrpc: '2.0', id: m.id, result: { isError: true, content: [{ type: 'text', text: String(e.message || e) }] } }; }
       }
@@ -208,7 +167,7 @@ async function mcp(req, env, path) {
       return { jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'Method not found: ' + m.method } };
     } catch (e) { return { jsonrpc: '2.0', id: m.id, error: { code: -32603, message: String(e.message || e) } }; }
   };
-  const res = Array.isArray(body) ? body.map(one).filter(Boolean) : one(body);
+  const res = Array.isArray(body) ? (await Promise.all(body.map(one))).filter(Boolean) : await one(body);
   if (!res || (Array.isArray(res) && !res.length)) return new Response(null, { status: 202, headers: cors });
   return json(res, 200, cors);
 }

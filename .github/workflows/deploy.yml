@@ -69,6 +69,8 @@ jobs:
           ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
         run: |
           rm -f wrangler.toml.pages; mv wrangler.toml wrangler.toml.worker
+          npx wrangler pages project create kobaiti-ep --production-branch main || true
+          npx wrangler pages deploy _site_ep --project-name kobaiti-ep --branch main --commit-dirty=true
           npx wrangler pages project create kobaiti --production-branch main || true
           printf '%s' "$ACCESS_KEY" | npx wrangler pages secret put ACCESS_KEY --project-name kobaiti
           npx wrangler pages deploy _site --project-name kobaiti --branch main --commit-dirty=true

@@ -14,8 +14,9 @@ ORD = {'الأولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الراب�
 def clean_title(t):
     t = re.sub(r'\s+', ' ', t).strip()
     t0 = t
-    t = re.sub(r'\s*(?:ـ|-|–|\.\.|،|,)?\s*(?:مع\s+)?(?:ل?فضيلة\s+)?(?:(?:ال|لل|ل)?شيخ\s+)?(?:الدكتور\s+|د\s*\.?\s*)?عزيز\s+الكبيطي(?:\s+(?:ال)?إدريسي)?(?:\s+الحسني)?\s*ـ?\s*$', '', t)
+    t = re.sub(r'\s*(?:ـ|-|–|\.\.|،|,)?\s*(?:مع\s+|تحت\s+إشراف\s+|بإشراف\s+)?(?:ل?فضيلة\s+)?(?:(?:ال|لل|ل)?شيخ\s+)?(?:الدكتور\s+|د\s*\.?\s*)?عزيز\s+(?:إدريسي\s+)?الكبيطي(?:\s+(?:ال)?إد?ريسي)?(?:\s+الحسني)?(?:\s+حفظه\s+الله)?\s*ـ?\s*$', '', t)
     if t != t0: t = re.sub(r'\s+(?:ال)?شيخ\s*$', '', t.strip(' .-–،'))   # «… الشيخ، د. عزيز الكبيطي»
+    t = re.sub(r'\s+(?:تحت\s+إشراف|بإشراف)\s*$', '', t)
     t2 = t.strip(' .-–،')
     return t2 or t
 
@@ -71,7 +72,11 @@ def build_data(out_dir):
         pages_t += p; words_t += w; segs_t += len(e['s'])
         cat_eps.append([i, e['t'], e['d'], e['v'], len(e['s']), p, of.get(e['v'], ''), idx.get(e['v'], 0)])
         e['series'] = of.get(e['v'], ''); e['si'] = idx.get(e['v'], 0)
-    series = [{'key': s['key'], 'title': s['title'], 'short': s['short'], 'count': cnt.get(s['key'], 0)} for s in SER['series']]
+    last = {}
+    for e in eps:
+        if e['series']: last[e['series']] = max(last.get(e['series'], ''), dk(e['d']))
+    series = [{'key': s['key'], 'title': s['title'], 'short': s['short'], 'count': cnt.get(s['key'], 0)} for s in SER['series'] if cnt.get(s['key'])]
+    series.sort(key=lambda x: last.get(x['key'], ''), reverse=True)   # السلسلة الأحدث أولًا
     blob = json.dumps({'arc': ARC, 'eps': [{'n': i, 's': e['s']} for i, e in enumerate(eps, 1)]}, ensure_ascii=False, separators=(',', ':')).encode()
     gz = gzip.compress(blob, 9, mtime=0)
     name = '%s-01.%s.json.gz' % (ARC, hashlib.sha1(gz).hexdigest()[:8])
@@ -263,6 +268,11 @@ function seriesTag(ep) {
   const e = (ep && EP_BY_KEY.get(ep.id)) || ep; if (!e || !e.series) return '';
   const s = seriesInfo(e.series); return s ? `<span class="series-tag" title="${s.title}">${s.short} · الحصة ${e.si}</span>` : '';
 }
+function seriesInline(ep) {   // في شريط الفيديو: مع العنوان في سطره، لا في سطر مستقل
+  const e = (ep && EP_BY_KEY.get(ep.id)) || ep; const s = e && e.series ? seriesInfo(e.series) : null;
+  if (!s || normAr(e.title).includes(normAr(s.short))) return '';   // اسم السلسلة في العنوان أصلًا
+  return ` <span class="vt-series">· ${s.short} – الحصة ${e.si}</span>`;
+}
 function setListSeries(k) { listSeries = k; listPage = 1; renderList(); window.scrollTo(0, 0); }
 function renderSeriesChips() {
   const el = document.getElementById('seriesChips'); if (!el) return;
@@ -284,7 +294,7 @@ function renderSeriesChips() {
             "        <p class=\"directory-item-meta\">📅 ${ep.date} ${seriesTag(ep)} <span class=\"seg-n\">· ${ep.segCount} مقطع</span></p>")
     assert s.count('<h3 class="episode-title">${ep.title}</h3>') == 2
     s = s.replace('<h3 class="episode-title">${ep.title}</h3>', '<h3 class="episode-title">${ep.title}</h3>${(seriesTag(ep) || ep.match) ? `<div class="ep-tags">${seriesTag(ep)}${ep.match ? `<span class="match-tag t${ep.tier}">${ep.match}</span>` : \'\'}</div>` : \'\'}')
-    s = rep(s, "              <span class=\"meta-badge meta-date\">${ep.date}</span>", "              <span class=\"meta-badge meta-date\">${ep.date}</span>${seriesTag(ep)}")
+    s = rep(s, '            <h1 class="video-title">${ep.title}</h1>', '            <h1 class="video-title">${ep.title}${seriesInline(ep)}</h1>')
     s = rep(s, '            <input type="text" id="listFilter" placeholder="ابحث برقم أو عنوان الحلقة..." oninput="listPage=1; renderList()">\n          </div>\n        </div>',
             '            <input type="text" id="listFilter" placeholder="ابحث برقم أو عنوان الحلقة..." oninput="listPage=1; renderList()">\n          </div>\n        </div>\n        <div class="series-chips" id="seriesChips" role="tablist" aria-label="قوائم الحلقات"></div>')
     # قراءة السلاسل من الفهرس
@@ -299,6 +309,8 @@ function renderSeriesChips() {
 
 function toggleSmartMode() {""")
     css = """
+:root { --fs-title: 1; }   /* عناوين الحلقات ثابتة: لا تكبر مع تكبير خط التفريغ */
+.vt-series { font-size: .78em; font-weight: 600; opacity: .85; }
 .series-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 6px; }
 .series-chip { border: 1px solid var(--border); background: var(--bg-white); color: var(--text-primary); font-family: inherit; font-weight: 600; font-size: 13.5px; padding: 7px 14px; border-radius: 100px; cursor: pointer; }
 .series-chip b { font-weight: 700; color: var(--text-muted); margin-inline-start: 4px; font-variant-numeric: tabular-nums; }
